@@ -224,7 +224,11 @@
     "500": "Server Error",
     "login": "Login",
     "iframe-page": "Iframe",
-    "home": "Home"
+    "home": "Home",
+    "manage": "System Manage",
+    "manage_user": "User Manage",
+    "manage_role": "Role Manage",
+    "manage_menu": "Menu Manage"
   },
   "page": {
     "login": {

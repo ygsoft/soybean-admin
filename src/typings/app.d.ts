@@ -642,9 +642,13 @@ declare namespace App {
       /** The backend service response code */
       code: string;
       /** The backend service response message */
-      msg: string;
+      message: string;
       /** The backend service response data */
       data: T;
+      /** The backend service response timestamp */
+      timestamp?: number;
+      /** The backend trace id, useful for troubleshooting */
+      traceId?: string;
     };
 
     /** The demo backend service response data */

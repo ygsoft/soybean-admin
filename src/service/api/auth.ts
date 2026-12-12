@@ -37,6 +37,11 @@ export function fetchRefreshToken(refreshToken: string) {
   });
 }
 
+/** Logout */
+export function fetchLogout() {
+  return request({ url: '/auth/logout', method: 'post' });
+}
+
 /**
  * return custom backend error
  *

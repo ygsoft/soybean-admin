@@ -228,7 +228,9 @@
     "manage": "系统管理",
     "manage_user": "用户管理",
     "manage_role": "角色管理",
-    "manage_menu": "菜单管理"
+    "manage_menu": "菜单管理",
+    "demo": "示例",
+    "demo_product": "商品管理"
   },
   "page": {
     "login": {
@@ -304,6 +306,38 @@
         "desc5": "Soybean 刚才把工作台页面随便写了一些，凑合能看了！"
       },
       "creativity": "创意"
+    },
+    "demo": {
+      "product": {
+        "title": "商品列表",
+        "productName": "商品名称",
+        "category": "分类",
+        "price": "价格",
+        "stock": "库存",
+        "status": "状态",
+        "remark": "备注",
+        "createTime": "创建时间",
+        "priceRange": "价格区间",
+        "minPrice": "最低价",
+        "maxPrice": "最高价",
+        "categoryDigital": "数码",
+        "categoryClothing": "服装",
+        "categoryFood": "食品",
+        "statusOn": "上架",
+        "statusOff": "下架",
+        "addProduct": "新增商品",
+        "editProduct": "编辑商品",
+        "export": "导出",
+        "exportFailed": "导出失败",
+        "formProductName": "请输入商品名称",
+        "formCategory": "请选择分类",
+        "formStatus": "请选择状态",
+        "formPrice": "请输入价格",
+        "formStock": "请输入库存",
+        "formRemark": "请输入备注",
+        "ruleNameMax": "商品名称不能超过 100 个字符",
+        "ruleRemarkMax": "备注不能超过 500 个字符"
+      }
     }
   },
   "form": {

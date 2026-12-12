@@ -228,7 +228,9 @@
     "manage": "System Manage",
     "manage_user": "User Manage",
     "manage_role": "Role Manage",
-    "manage_menu": "Menu Manage"
+    "manage_menu": "Menu Manage",
+    "demo": "Demo",
+    "demo_product": "Product Manage"
   },
   "page": {
     "login": {
@@ -304,6 +306,38 @@
         "desc5": "Soybean just wrote some of the workbench pages casually, and it was enough to see!"
       },
       "creativity": "Creativity"
+    },
+    "demo": {
+      "product": {
+        "title": "Product List",
+        "productName": "Product Name",
+        "category": "Category",
+        "price": "Price",
+        "stock": "Stock",
+        "status": "Status",
+        "remark": "Remark",
+        "createTime": "Create Time",
+        "priceRange": "Price Range",
+        "minPrice": "Min",
+        "maxPrice": "Max",
+        "categoryDigital": "Digital",
+        "categoryClothing": "Clothing",
+        "categoryFood": "Food",
+        "statusOn": "On Sale",
+        "statusOff": "Off Sale",
+        "addProduct": "Add Product",
+        "editProduct": "Edit Product",
+        "export": "Export",
+        "exportFailed": "Export failed",
+        "formProductName": "Please enter product name",
+        "formCategory": "Please select category",
+        "formStatus": "Please select status",
+        "formPrice": "Please enter price",
+        "formStock": "Please enter stock",
+        "formRemark": "Please enter remark",
+        "ruleNameMax": "Product name cannot exceed 100 characters",
+        "ruleRemarkMax": "Remark cannot exceed 500 characters"
+      }
     }
   },
   "form": {

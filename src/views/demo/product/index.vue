@@ -1,0 +1,196 @@
+<script setup lang="ts">
+import { h, reactive, ref } from 'vue';
+import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
+import { productCategoryRecord, productStatusRecord } from '@/constants/demo';
+import { exportProducts, fetchDeleteProducts, fetchGetProductPage } from '@/service/api';
+import { $t } from '@/locales';
+import { useAppStore } from '@/store/modules/app';
+import { useAuth } from '@/hooks/business/auth';
+import { defaultTransform, useNaivePaginatedTable, useTableOperate } from '@/hooks/common/table';
+import ProductOperateDrawer from './modules/product-operate-drawer.vue';
+import ProductSearch from './modules/product-search.vue';
+
+defineOptions({ name: 'DemoProduct' });
+
+const appStore = useAppStore();
+const { hasAuth } = useAuth();
+
+function getInitSearchParams(): Api.Demo.ProductSearchParams {
+  return {
+    current: 1,
+    size: 10,
+    productName: null,
+    category: null,
+    status: null,
+    minPrice: null,
+    maxPrice: null
+  };
+}
+
+const searchParams = reactive(getInitSearchParams());
+
+const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagination, scrollX } =
+  useNaivePaginatedTable({
+    api: () => fetchGetProductPage(searchParams),
+    transform: response => defaultTransform(response),
+    onPaginationParamsChange: params => {
+      searchParams.current = params.page ?? 1;
+      searchParams.size = params.pageSize ?? 10;
+    },
+    columns: () => [
+      { type: 'selection', align: 'center', width: 48 },
+      { key: 'index', title: $t('common.index'), align: 'center', width: 64, render: (_, index) => index + 1 },
+      { key: 'productName', title: $t('page.demo.product.productName'), align: 'center', minWidth: 160 },
+      {
+        key: 'category',
+        title: $t('page.demo.product.category'),
+        align: 'center',
+        width: 90,
+        render: row => h(NTag, { size: 'small', type: 'info' }, () => $t(productCategoryRecord[row.category]))
+      },
+      {
+        key: 'price',
+        title: $t('page.demo.product.price'),
+        align: 'center',
+        width: 110,
+        render: row => row.price.toFixed(2)
+      },
+      { key: 'stock', title: $t('page.demo.product.stock'), align: 'center', width: 90 },
+      {
+        key: 'status',
+        title: $t('page.demo.product.status'),
+        align: 'center',
+        width: 90,
+        render: row =>
+          h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
+            $t(productStatusRecord[row.status])
+          )
+      },
+      {
+        key: 'remark',
+        title: $t('page.demo.product.remark'),
+        align: 'center',
+        minWidth: 160,
+        ellipsis: { tooltip: true }
+      },
+      { key: 'createTime', title: $t('page.demo.product.createTime'), align: 'center', width: 170 },
+      {
+        key: 'operate',
+        title: $t('common.operate'),
+        align: 'center',
+        width: 140,
+        fixed: 'right',
+        render: row => {
+          const btns = [];
+          if (hasAuth('demo:product:edit')) {
+            btns.push(
+              h(NButton, { type: 'primary', ghost: true, size: 'small', onClick: () => handleEdit(row.id) }, () =>
+                $t('common.edit')
+              )
+            );
+          }
+          if (hasAuth('demo:product:delete')) {
+            btns.push(
+              h(
+                NPopconfirm,
+                { onPositiveClick: () => handleDelete(row.id) },
+                {
+                  default: () => $t('common.confirmDelete'),
+                  trigger: () => h(NButton, { type: 'error', ghost: true, size: 'small' }, () => $t('common.delete'))
+                }
+              )
+            );
+          }
+          return h(NSpace, { justify: 'center', size: 6 }, () => btns);
+        }
+      }
+    ]
+  });
+
+const { drawerVisible, operateType, editingData, handleAdd, handleEdit, checkedRowKeys, onBatchDeleted, onDeleted } =
+  useTableOperate(data, 'id', getData);
+
+async function handleBatchDelete() {
+  const { error } = await fetchDeleteProducts(checkedRowKeys.value.map(Number));
+  if (!error) onBatchDeleted();
+}
+
+async function handleDelete(id: number) {
+  const { error } = await fetchDeleteProducts([id]);
+  if (!error) onDeleted();
+}
+
+function resetSearchParams() {
+  Object.assign(searchParams, getInitSearchParams());
+  getDataByPage();
+}
+
+const exporting = ref(false);
+
+async function handleExport() {
+  exporting.value = true;
+  await exportProducts(searchParams);
+  exporting.value = false;
+}
+</script>
+
+<template>
+  <div class="min-h-500px flex-col-stretch gap-16px overflow-hidden lt-sm:overflow-auto">
+    <ProductSearch v-model:model="searchParams" @reset="resetSearchParams" @search="getDataByPage" />
+    <NCard :title="$t('page.demo.product.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
+      <template #header-extra>
+        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
+          <!-- 覆盖默认的新增/批量删除按钮，按权限显示 -->
+          <template #default>
+            <NButton v-if="hasAuth('demo:product:add')" size="small" ghost type="primary" @click="handleAdd">
+              <template #icon>
+                <icon-ic-round-plus class="text-icon" />
+              </template>
+              {{ $t('common.add') }}
+            </NButton>
+            <NPopconfirm v-if="hasAuth('demo:product:delete')" @positive-click="handleBatchDelete">
+              <template #trigger>
+                <NButton size="small" ghost type="error" :disabled="checkedRowKeys.length === 0">
+                  <template #icon>
+                    <icon-ic-round-delete class="text-icon" />
+                  </template>
+                  {{ $t('common.batchDelete') }}
+                </NButton>
+              </template>
+              {{ $t('common.confirmDelete') }}
+            </NPopconfirm>
+          </template>
+          <template #suffix>
+            <NButton v-if="hasAuth('demo:product:export')" size="small" :loading="exporting" @click="handleExport">
+              <template #icon>
+                <icon-mdi-file-excel-outline class="text-icon" />
+              </template>
+              {{ $t('page.demo.product.export') }}
+            </NButton>
+          </template>
+        </TableHeaderOperation>
+      </template>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        :columns="columns"
+        :data="data"
+        size="small"
+        :flex-height="!appStore.isMobile"
+        :scroll-x="scrollX"
+        :loading="loading"
+        remote
+        :row-key="row => row.id"
+        :pagination="mobilePagination"
+        class="sm:h-full"
+      />
+      <ProductOperateDrawer
+        v-model:visible="drawerVisible"
+        :operate-type="operateType"
+        :row-data="editingData"
+        @submitted="getDataByPage"
+      />
+    </NCard>
+  </div>
+</template>
+
+<style scoped></style>

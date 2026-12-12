@@ -555,6 +555,38 @@ declare namespace App {
           };
           creativity: string;
         };
+        demo: {
+          product: {
+            title: string;
+            productName: string;
+            category: string;
+            price: string;
+            stock: string;
+            status: string;
+            remark: string;
+            createTime: string;
+            priceRange: string;
+            minPrice: string;
+            maxPrice: string;
+            categoryDigital: string;
+            categoryClothing: string;
+            categoryFood: string;
+            statusOn: string;
+            statusOff: string;
+            addProduct: string;
+            editProduct: string;
+            export: string;
+            exportFailed: string;
+            formProductName: string;
+            formCategory: string;
+            formStatus: string;
+            formPrice: string;
+            formStock: string;
+            formRemark: string;
+            ruleNameMax: string;
+            ruleRemarkMax: string;
+          };
+        };
       };
       form: {
         required: string;

@@ -20,9 +20,15 @@ declare module "@elegant-router/types" {
     "403": "/403";
     "404": "/404";
     "500": "/500";
+    "demo": "/demo";
+    "demo_product": "/demo/product";
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
     "login": "/login/:module(pwd-login|code-login|register|reset-pwd|bind-wechat)?";
+    "manage": "/manage";
+    "manage_menu": "/manage/menu";
+    "manage_role": "/manage/role";
+    "manage_user": "/manage/user";
   };
 
   /**
@@ -57,9 +63,11 @@ declare module "@elegant-router/types" {
     | "403"
     | "404"
     | "500"
+    | "demo"
     | "home"
     | "iframe-page"
     | "login"
+    | "manage"
   >;
 
   /**
@@ -81,7 +89,11 @@ declare module "@elegant-router/types" {
     | "500"
     | "iframe-page"
     | "login"
+    | "demo_product"
     | "home"
+    | "manage_menu"
+    | "manage_role"
+    | "manage_user"
   >;
 
   /**

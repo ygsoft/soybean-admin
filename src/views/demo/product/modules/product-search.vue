@@ -77,19 +77,20 @@ function search() {
             />
           </div>
         </NFormItemGi>
-        <NFormItemGi span="24" class="pr-24px">
-          <NSpace class="w-full" justify="end">
-            <NButton @click="reset">
-              <template #icon>
-                <icon-ic-round-refresh class="text-icon" />
-              </template>
-              {{ $t('common.reset') }}
-            </NButton>
+        <!-- 按钮单独一行、居中显示，搜索在前 -->
+        <NFormItemGi span="24" :show-label="false" :show-feedback="false">
+          <NSpace class="w-full" justify="center">
             <NButton type="primary" ghost @click="search">
               <template #icon>
                 <icon-ic-round-search class="text-icon" />
               </template>
               {{ $t('common.search') }}
+            </NButton>
+            <NButton @click="reset">
+              <template #icon>
+                <icon-ic-round-refresh class="text-icon" />
+              </template>
+              {{ $t('common.reset') }}
             </NButton>
           </NSpace>
         </NFormItemGi>

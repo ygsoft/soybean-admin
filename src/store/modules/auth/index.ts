@@ -25,6 +25,8 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   const userInfo: Api.Auth.UserInfo = reactive({
     userId: '',
     userName: '',
+    nickName: null,
+    avatar: null,
     roles: [],
     buttons: []
   });
@@ -185,9 +187,23 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     }
   }
 
+  /** 修改密码后后端会重新签发 token：保存新 token，当前设备保持登录 */
+  function updateToken(loginToken: Api.Auth.LoginToken) {
+    localStg.set('token', loginToken.token);
+    localStg.set('refreshToken', loginToken.refreshToken);
+    token.value = loginToken.token;
+  }
+
+  /** 个人资料修改后刷新顶栏显示 */
+  async function reloadUserInfo() {
+    await getUserInfo();
+  }
+
   return {
     token,
     userInfo,
+    updateToken,
+    reloadUserInfo,
     isStaticSuper,
     isLogin,
     loginLoading,

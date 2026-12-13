@@ -30,4 +30,5 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   manage_role: () => import("@/views/manage/role/index.vue"),
   manage_user: () => import("@/views/manage/user/index.vue"),
   message: () => import("@/views/message/index.vue"),
+  "user-center": () => import("@/views/user-center/index.vue"),
 };

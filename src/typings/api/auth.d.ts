@@ -13,6 +13,9 @@ declare namespace Api {
     interface UserInfo {
       userId: string;
       userName: string;
+      nickName: string | null;
+      /** base64 data URL */
+      avatar: string | null;
       roles: string[];
       buttons: string[];
     }

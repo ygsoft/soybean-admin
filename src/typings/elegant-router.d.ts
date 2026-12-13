@@ -34,6 +34,7 @@ declare module "@elegant-router/types" {
     "manage_role": "/manage/role";
     "manage_user": "/manage/user";
     "message": "/message";
+    "user-center": "/user-center";
   };
 
   /**
@@ -74,6 +75,7 @@ declare module "@elegant-router/types" {
     | "login"
     | "manage"
     | "message"
+    | "user-center"
   >;
 
   /**
@@ -105,6 +107,7 @@ declare module "@elegant-router/types" {
     | "manage_role"
     | "manage_user"
     | "message"
+    | "user-center"
   >;
 
   /**

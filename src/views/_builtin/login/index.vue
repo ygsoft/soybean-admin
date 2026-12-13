@@ -35,7 +35,8 @@ const moduleMap: Record<UnionKey.LoginModule, LoginModule> = {
   'bind-wechat': { label: loginModuleRecord['bind-wechat'], component: BindWechat }
 };
 
-const activeModule = computed(() => moduleMap[props.module || 'pwd-login']);
+// 只开放账号密码登录：验证码登录、注册、找回密码、微信绑定后端没有实现，直接访问这些地址也显示密码登录
+const activeModule = computed(() => moduleMap[props.module === 'pwd-login' ? props.module : 'pwd-login']);
 
 const bgThemeColor = computed(() =>
   themeStore.darkMode ? getPaletteColorByNumber(themeStore.themeColor, 600) : themeStore.themeColor

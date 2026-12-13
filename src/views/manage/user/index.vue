@@ -12,6 +12,7 @@ import {
   fetchUpdateUser
 } from '@/service/api';
 import { useAppStore } from '@/store/modules/app';
+import { useAuthStore } from '@/store/modules/auth';
 import { useAuth } from '@/hooks/business/auth';
 import DictTag from '@/components/custom/dict-tag.vue';
 
@@ -20,6 +21,13 @@ defineOptions({ name: 'ManageUser' });
 type User = Api.SystemManage.User;
 
 const { hasAuth } = useAuth();
+const authStore = useAuthStore();
+
+/** 内置超级管理员（ID 1）和当前登录的账号不能删除（后端也会拦截） */
+const BUILTIN_SUPER_USER_ID = 1;
+function canDelete(row: { id: number }) {
+  return row.id !== BUILTIN_SUPER_USER_ID && String(row.id) !== authStore.userInfo.userId;
+}
 const appStore = useAppStore();
 
 const statusOptions = [
@@ -197,7 +205,7 @@ async function handleResetPwd() {
 
 // ---------------- columns ----------------
 const columns = computed<DataTableColumns<User>>(() => [
-  { type: 'selection' },
+  { type: 'selection', disabled: row => !canDelete(row) },
   { key: 'userName', title: '用户名', minWidth: 100 },
   { key: 'nickName', title: '昵称', minWidth: 100 },
   {
@@ -240,7 +248,7 @@ const columns = computed<DataTableColumns<User>>(() => [
       if (hasAuth('sys:user:resetPwd')) {
         btns.push(h(NButton, { size: 'small', onClick: () => openResetPwd(row) }, () => '重置密码'));
       }
-      if (hasAuth('sys:user:delete')) {
+      if (hasAuth('sys:user:delete') && canDelete(row)) {
         btns.push(
           h(
             NPopconfirm,

@@ -179,7 +179,8 @@ const routeMap: RouteMap = {
   "manage_notice": "/manage/notice",
   "manage_role": "/manage/role",
   "manage_user": "/manage/user",
-  "message": "/message"
+  "message": "/message",
+  "user-center": "/user-center"
 };
 
 /**

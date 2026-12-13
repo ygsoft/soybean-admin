@@ -40,13 +40,27 @@ const pageOptions = Object.keys(views).map(k => ({ label: k, value: k }));
 // ---------------- list ----------------
 const loading = ref(false);
 const tree = ref<Menu[]>([]);
+const expandedKeys = ref<number[]>([]);
 const rowKey = (row: Menu) => row.id;
 
 async function getData() {
   loading.value = true;
   const { data, error } = await fetchGetMenuTree();
   loading.value = false;
-  if (!error) tree.value = data;
+  if (!error) {
+    tree.value = data;
+    // default-expand-all 只在首次渲染时生效，数据是异步加载的，所以这里手动展开全部
+    const keys: number[] = [];
+    const walk = (list: Menu[]) =>
+      list.forEach(m => {
+        if (m.children?.length) {
+          keys.push(m.id);
+          walk(m.children);
+        }
+      });
+    walk(data);
+    expandedKeys.value = keys;
+  }
 }
 
 async function handleDelete(row: Menu) {
@@ -320,7 +334,7 @@ onMounted(getData);
         :loading="loading"
         :row-key="rowKey"
         :scroll-x="1300"
-        default-expand-all
+        v-model:expanded-row-keys="expandedKeys"
       />
     </NCard>
 

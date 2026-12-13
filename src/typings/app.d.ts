@@ -555,6 +555,47 @@ declare namespace App {
           };
           creativity: string;
         };
+        userCenter: {
+          title: string;
+          tabProfile: string;
+          tabPassword: string;
+          userName: string;
+          roles: string;
+          createTime: string;
+          nickName: string;
+          gender: string;
+          phone: string;
+          email: string;
+          changeAvatar: string;
+          removeAvatar: string;
+          avatarTypeError: string;
+          avatarTooLarge: string;
+          myMessages: string;
+          oldPassword: string;
+          newPassword: string;
+          confirmPassword: string;
+          formOldPassword: string;
+          formNewPassword: string;
+          formConfirmPassword: string;
+          rulePassword: string;
+          ruleConfirm: string;
+          ruleNickName: string;
+          rulePhone: string;
+          ruleEmail: string;
+          passwordTip: string;
+          passwordChanged: string;
+        };
+        welcome: {
+          morning: string;
+          noon: string;
+          afternoon: string;
+          evening: string;
+          night: string;
+          unreadSummary: string;
+          unreadNotices: string;
+          noUnread: string;
+          shortcuts: string;
+        };
         notice: {
           title: string;
           noticeTitle: string;

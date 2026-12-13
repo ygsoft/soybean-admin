@@ -235,7 +235,8 @@
     "manage_dict": "Dict Manage",
     "manage_config": "System Params",
     "manage_notice": "Notices",
-    "message": "My Messages"
+    "message": "My Messages",
+    "user-center": "User Center"
   },
   "page": {
     "login": {
@@ -539,6 +540,47 @@
       "readAllSuccess": "All marked as read",
       "popupConfirm": "Got it",
       "popupRemaining": "{count} more"
+    },
+    "userCenter": {
+      "title": "User Center",
+      "tabProfile": "Profile",
+      "tabPassword": "Password",
+      "userName": "Username",
+      "roles": "Roles",
+      "createTime": "Joined",
+      "nickName": "Nickname",
+      "gender": "Gender",
+      "phone": "Phone",
+      "email": "Email",
+      "changeAvatar": "Change",
+      "removeAvatar": "Remove",
+      "avatarTypeError": "Please choose an image file",
+      "avatarTooLarge": "Image must be under 10MB",
+      "myMessages": "My Messages",
+      "oldPassword": "Current",
+      "newPassword": "New",
+      "confirmPassword": "Confirm",
+      "formOldPassword": "Please enter current password",
+      "formNewPassword": "Please enter new password",
+      "formConfirmPassword": "Please confirm new password",
+      "rulePassword": "6 to 64 characters",
+      "ruleConfirm": "Passwords do not match",
+      "ruleNickName": "Up to 64 characters",
+      "rulePhone": "Invalid phone number",
+      "ruleEmail": "Invalid email",
+      "passwordTip": "Other devices will be logged out; this device stays logged in",
+      "passwordChanged": "Password changed, other devices logged out"
+    },
+    "welcome": {
+      "morning": "Good morning",
+      "noon": "Good noon",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night",
+      "unreadSummary": "{count} unread notifications",
+      "unreadNotices": "Unread Notices",
+      "noUnread": "No unread notices",
+      "shortcuts": "Shortcuts"
     }
   },
   "form": {

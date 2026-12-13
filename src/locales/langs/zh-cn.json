@@ -235,7 +235,8 @@
     "manage_dict": "字典管理",
     "manage_config": "系统参数",
     "manage_notice": "通知公告",
-    "message": "我的消息"
+    "message": "我的消息",
+    "user-center": "个人中心"
   },
   "page": {
     "login": {
@@ -539,6 +540,47 @@
       "readAllSuccess": "已全部标为已读",
       "popupConfirm": "我知道了",
       "popupRemaining": "还有 {count} 条"
+    },
+    "userCenter": {
+      "title": "个人中心",
+      "tabProfile": "基本资料",
+      "tabPassword": "修改密码",
+      "userName": "用户名",
+      "roles": "角色",
+      "createTime": "注册时间",
+      "nickName": "昵称",
+      "gender": "性别",
+      "phone": "手机",
+      "email": "邮箱",
+      "changeAvatar": "更换头像",
+      "removeAvatar": "删除头像",
+      "avatarTypeError": "请选择图片文件",
+      "avatarTooLarge": "图片不能超过 10MB",
+      "myMessages": "我的消息",
+      "oldPassword": "原密码",
+      "newPassword": "新密码",
+      "confirmPassword": "确认新密码",
+      "formOldPassword": "请输入原密码",
+      "formNewPassword": "请输入新密码",
+      "formConfirmPassword": "请再次输入新密码",
+      "rulePassword": "密码长度为 6 ~ 64 位",
+      "ruleConfirm": "两次输入的密码不一致",
+      "ruleNickName": "昵称不能超过 64 个字符",
+      "rulePhone": "手机号格式不正确",
+      "ruleEmail": "邮箱格式不正确",
+      "passwordTip": "修改后，其他设备上的登录会被强制退出，当前设备保持登录",
+      "passwordChanged": "密码已修改，其他设备已退出登录"
+    },
+    "welcome": {
+      "morning": "早上好",
+      "noon": "中午好",
+      "afternoon": "下午好",
+      "evening": "晚上好",
+      "night": "夜深了",
+      "unreadSummary": "你有 {count} 条未读通知",
+      "unreadNotices": "未读公告",
+      "noUnread": "没有未读公告",
+      "shortcuts": "常用入口"
     }
   },
   "form": {

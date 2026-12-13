@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, reactive, ref } from 'vue';
-import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps, TreeOption } from 'naive-ui';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
+import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps, TreeOption } from 'naive-ui';
 import {
   fetchCreateRole,
   fetchDeleteRoles,
@@ -11,6 +11,7 @@ import {
   fetchUpdateRole,
   fetchUpdateRoleMenus
 } from '@/service/api';
+import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 
 defineOptions({ name: 'ManageRole' });
@@ -20,6 +21,7 @@ type Role = Api.SystemManage.Role;
 const SUPER_ROLE = import.meta.env.VITE_STATIC_SUPER_ROLE || 'R_SUPER';
 
 const { hasAuth } = useAuth();
+const appStore = useAppStore();
 
 const statusOptions = [
   { label: '启用', value: '1' },
@@ -116,7 +118,12 @@ function openAdd() {
 
 function openEdit(row: Role) {
   editingRole.value = row;
-  model.value = { roleName: row.roleName, roleCode: row.roleCode, roleDesc: row.roleDesc ?? '', status: row.status ?? '1' };
+  model.value = {
+    roleName: row.roleName,
+    roleCode: row.roleCode,
+    roleDesc: row.roleDesc ?? '',
+    status: row.status ?? '1'
+  };
   modalVisible.value = true;
 }
 
@@ -225,7 +232,9 @@ const columns = computed<DataTableColumns<Role>>(() => [
       const isSuper = row.roleCode === SUPER_ROLE;
       const btns = [];
       if (hasAuth('sys:role:edit')) {
-        btns.push(h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑'));
+        btns.push(
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+        );
       }
       if (hasAuth('sys:role:assignMenu') && !isSuper) {
         btns.push(h(NButton, { size: 'small', onClick: () => openPermission(row) }, () => '分配权限'));
@@ -251,9 +260,16 @@ onMounted(getData);
 </script>
 
 <template>
-  <div class="flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
+  <div class="min-h-500px flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
     <NCard :bordered="false" size="small" class="card-wrapper">
-      <NForm :model="search" label-placement="left" :label-width="70" inline :show-feedback="false" class="flex-wrap gap-y-12px">
+      <NForm
+        :model="search"
+        label-placement="left"
+        :label-width="70"
+        inline
+        :show-feedback="false"
+        class="flex-wrap gap-y-12px"
+      >
         <NFormItem label="角色名称">
           <NInput v-model:value="search.roleName" clearable placeholder="角色名称" @keyup.enter="handleSearch" />
         </NFormItem>
@@ -261,7 +277,13 @@ onMounted(getData);
           <NInput v-model:value="search.roleCode" clearable placeholder="角色编码" @keyup.enter="handleSearch" />
         </NFormItem>
         <NFormItem label="状态">
-          <NSelect v-model:value="search.status" :options="statusOptions" clearable placeholder="全部" class="w-120px" />
+          <NSelect
+            v-model:value="search.status"
+            :options="statusOptions"
+            clearable
+            placeholder="全部"
+            class="w-120px"
+          />
         </NFormItem>
         <NFormItem>
           <NSpace>
@@ -272,19 +294,23 @@ onMounted(getData);
       </NForm>
     </NCard>
 
-    <NCard title="角色列表" :bordered="false" size="small" class="card-wrapper">
+    <NCard title="角色列表" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
           <NButton v-if="hasAuth('sys:role:add')" type="primary" size="small" @click="openAdd">新增</NButton>
           <NPopconfirm v-if="hasAuth('sys:role:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
             <template #trigger>
-              <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">批量删除</NButton>
+              <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
+                批量删除{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+              </NButton>
             </template>
             确认删除选中的 {{ checkedRowKeys.length }} 个角色？
           </NPopconfirm>
         </NSpace>
       </template>
       <NDataTable
+        :flex-height="!appStore.isMobile"
+        class="sm:h-full"
         v-model:checked-row-keys="checkedRowKeys"
         remote
         size="small"

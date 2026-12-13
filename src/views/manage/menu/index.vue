@@ -3,6 +3,7 @@ import { computed, h, onMounted, ref } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { fetchCreateMenu, fetchDeleteMenu, fetchGetMenuTree, fetchUpdateMenu } from '@/service/api';
+import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 import { views } from '@/router/elegant/imports';
 
@@ -12,6 +13,7 @@ type Menu = Api.SystemManage.Menu;
 type MenuEdit = Api.SystemManage.MenuEdit;
 
 const { hasAuth } = useAuth();
+const appStore = useAppStore();
 
 const menuTypeOptions = [
   { label: '目录', value: '1' },
@@ -300,8 +302,8 @@ onMounted(getData);
 </script>
 
 <template>
-  <div class="flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
-    <NCard title="菜单管理" :bordered="false" size="small" class="card-wrapper">
+  <div class="min-h-500px flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
+    <NCard title="菜单管理" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
           <NButton v-if="hasAuth('sys:menu:add')" type="primary" size="small" @click="openAdd()">新增</NButton>
@@ -309,6 +311,8 @@ onMounted(getData);
         </NSpace>
       </template>
       <NDataTable
+        :flex-height="!appStore.isMobile"
+        class="sm:h-full"
         size="small"
         :columns="columns"
         :data="tree"

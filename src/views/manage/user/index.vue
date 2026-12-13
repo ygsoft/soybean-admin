@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, reactive, ref } from 'vue';
-import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps } from 'naive-ui';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
+import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps } from 'naive-ui';
 import {
   fetchCreateUser,
   fetchDeleteUsers,
@@ -10,6 +10,7 @@ import {
   fetchResetUserPassword,
   fetchUpdateUser
 } from '@/service/api';
+import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 
 defineOptions({ name: 'ManageUser' });
@@ -17,6 +18,7 @@ defineOptions({ name: 'ManageUser' });
 type User = Api.SystemManage.User;
 
 const { hasAuth } = useAuth();
+const appStore = useAppStore();
 
 const statusOptions = [
   { label: '启用', value: '1' },
@@ -211,7 +213,8 @@ const columns = computed<DataTableColumns<User>>(() => [
     key: 'roleCodes',
     title: '角色',
     minWidth: 140,
-    render: row => h(NSpace, { size: 4 }, () => row.roleCodes.map(c => h(NTag, { size: 'small', type: 'info' }, () => c)))
+    render: row =>
+      h(NSpace, { size: 4 }, () => row.roleCodes.map(c => h(NTag, { size: 'small', type: 'info' }, () => c)))
   },
   {
     key: 'status',
@@ -231,7 +234,9 @@ const columns = computed<DataTableColumns<User>>(() => [
     render: row => {
       const btns = [];
       if (hasAuth('sys:user:edit')) {
-        btns.push(h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑'));
+        btns.push(
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+        );
       }
       if (hasAuth('sys:user:resetPwd')) {
         btns.push(h(NButton, { size: 'small', onClick: () => openResetPwd(row) }, () => '重置密码'));
@@ -260,9 +265,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
+  <div class="min-h-500px flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
     <NCard :bordered="false" size="small" class="card-wrapper">
-      <NForm :model="search" label-placement="left" :label-width="60" inline :show-feedback="false" class="flex-wrap gap-y-12px">
+      <NForm
+        :model="search"
+        label-placement="left"
+        :label-width="60"
+        inline
+        :show-feedback="false"
+        class="flex-wrap gap-y-12px"
+      >
         <NFormItem label="用户名">
           <NInput v-model:value="search.userName" clearable placeholder="用户名" @keyup.enter="handleSearch" />
         </NFormItem>
@@ -273,7 +285,13 @@ onMounted(() => {
           <NInput v-model:value="search.userPhone" clearable placeholder="手机号" @keyup.enter="handleSearch" />
         </NFormItem>
         <NFormItem label="状态">
-          <NSelect v-model:value="search.status" :options="statusOptions" clearable placeholder="全部" class="w-120px" />
+          <NSelect
+            v-model:value="search.status"
+            :options="statusOptions"
+            clearable
+            placeholder="全部"
+            class="w-120px"
+          />
         </NFormItem>
         <NFormItem>
           <NSpace>
@@ -284,19 +302,23 @@ onMounted(() => {
       </NForm>
     </NCard>
 
-    <NCard title="用户列表" :bordered="false" size="small" class="card-wrapper">
+    <NCard title="用户列表" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
           <NButton v-if="hasAuth('sys:user:add')" type="primary" size="small" @click="openAdd">新增</NButton>
           <NPopconfirm v-if="hasAuth('sys:user:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
             <template #trigger>
-              <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">批量删除</NButton>
+              <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
+                批量删除{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+              </NButton>
             </template>
             确认删除选中的 {{ checkedRowKeys.length }} 个用户？
           </NPopconfirm>
         </NSpace>
       </template>
       <NDataTable
+        :flex-height="!appStore.isMobile"
+        class="sm:h-full"
         v-model:checked-row-keys="checkedRowKeys"
         remote
         size="small"

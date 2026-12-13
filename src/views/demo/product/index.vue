@@ -110,9 +110,23 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
 const { drawerVisible, operateType, editingData, handleAdd, handleEdit, checkedRowKeys, onBatchDeleted, onDeleted } =
   useTableOperate(data, 'id', getData);
 
-async function handleBatchDelete() {
-  const { error } = await fetchDeleteProducts(checkedRowKeys.value.map(Number));
-  if (!error) onBatchDeleted();
+/** 批量删除：用对话框确认（不依赖 Popconfirm 包裹禁用按钮的触发） */
+function confirmBatchDelete() {
+  const ids = checkedRowKeys.value.map(Number).filter(id => !Number.isNaN(id));
+  if (!ids.length) {
+    window.$message?.warning($t('page.demo.product.selectFirst'));
+    return;
+  }
+  window.$dialog?.warning({
+    title: $t('common.tip'),
+    content: $t('page.demo.product.batchDeleteConfirm', { count: ids.length }),
+    positiveText: $t('common.confirm'),
+    negativeText: $t('common.cancel'),
+    onPositiveClick: async () => {
+      const { error } = await fetchDeleteProducts(ids);
+      if (!error) await onBatchDeleted();
+    }
+  });
 }
 
 async function handleDelete(id: number) {
@@ -148,17 +162,19 @@ async function handleExport() {
               </template>
               {{ $t('common.add') }}
             </NButton>
-            <NPopconfirm v-if="hasAuth('demo:product:delete')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="checkedRowKeys.length === 0">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
+            <NButton
+              v-if="hasAuth('demo:product:delete')"
+              size="small"
+              ghost
+              type="error"
+              :disabled="checkedRowKeys.length === 0"
+              @click="confirmBatchDelete"
+            >
+              <template #icon>
+                <icon-ic-round-delete class="text-icon" />
               </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
+              {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+            </NButton>
           </template>
           <template #suffix>
             <NButton v-if="hasAuth('demo:product:export')" size="small" :loading="exporting" @click="handleExport">

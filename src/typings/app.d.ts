@@ -585,6 +585,8 @@ declare namespace App {
             formRemark: string;
             ruleNameMax: string;
             ruleRemarkMax: string;
+            selectFirst: string;
+            batchDeleteConfirm: string;
           };
         };
       };

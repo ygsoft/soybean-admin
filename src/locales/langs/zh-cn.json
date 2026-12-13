@@ -336,7 +336,9 @@
         "formStock": "请输入库存",
         "formRemark": "请输入备注",
         "ruleNameMax": "商品名称不能超过 100 个字符",
-        "ruleRemarkMax": "备注不能超过 500 个字符"
+        "ruleRemarkMax": "备注不能超过 500 个字符",
+        "selectFirst": "请先勾选要删除的商品",
+        "batchDeleteConfirm": "确认删除选中的 {count} 个商品？"
       }
     }
   },

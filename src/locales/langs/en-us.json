@@ -336,7 +336,9 @@
         "formStock": "Please enter stock",
         "formRemark": "Please enter remark",
         "ruleNameMax": "Product name cannot exceed 100 characters",
-        "ruleRemarkMax": "Remark cannot exceed 500 characters"
+        "ruleRemarkMax": "Remark cannot exceed 500 characters",
+        "selectFirst": "Please select products first",
+        "batchDeleteConfirm": "Delete the {count} selected products?"
       }
     }
   },

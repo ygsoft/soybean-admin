@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref } from 'vue';
-import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
+import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { fetchCreateMenu, fetchDeleteMenu, fetchGetMenuTree, fetchUpdateMenu } from '@/service/api';
 import { useAuth } from '@/hooks/business/auth';
 import { views } from '@/router/elegant/imports';
@@ -233,8 +233,10 @@ const columns = computed<DataTableColumns<Menu>>(() => [
     title: '类型',
     width: 70,
     render: row =>
-      h(NTag, { size: 'small', type: menuTypeTag[row.menuType] }, () =>
-        menuTypeOptions.find(o => o.value === row.menuType)?.label ?? row.menuType
+      h(
+        NTag,
+        { size: 'small', type: menuTypeTag[row.menuType] },
+        () => menuTypeOptions.find(o => o.value === row.menuType)?.label ?? row.menuType
       )
   },
   { key: 'icon', title: '图标', width: 170, ellipsis: { tooltip: true } },
@@ -265,12 +267,19 @@ const columns = computed<DataTableColumns<Menu>>(() => [
     render: row => {
       const btns = [];
       if (hasAuth('sys:menu:add') && row.menuType !== '3' && !row.constant) {
-        btns.push(h(NButton, { size: 'small', onClick: () => openAdd(row) }, () => (row.menuType === '2' ? '新增按钮' : '新增下级')));
+        btns.push(
+          h(NButton, { size: 'small', onClick: () => openAdd(row) }, () =>
+            row.menuType === '2' ? '新增按钮' : '新增下级'
+          )
+        );
       }
       if (hasAuth('sys:menu:edit')) {
-        btns.push(h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑'));
+        btns.push(
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+        );
       }
-      if (hasAuth('sys:menu:delete')) {
+      // 常量路由（login / 403 / 404 / 500 等）不允许删除
+      if (hasAuth('sys:menu:delete') && !row.constant) {
         btns.push(
           h(
             NPopconfirm,
@@ -319,7 +328,12 @@ onMounted(getData);
             </NRadioGroup>
           </NFormItemGi>
           <NFormItemGi label="父级" path="parentId">
-            <NTreeSelect v-model:value="model.parentId" :options="parentOptions" default-expand-all placeholder="选择父级" />
+            <NTreeSelect
+              v-model:value="model.parentId"
+              :options="parentOptions"
+              default-expand-all
+              placeholder="选择父级"
+            />
           </NFormItemGi>
           <NFormItemGi label="名称" path="menuName">
             <NInput v-model:value="model.menuName" placeholder="菜单 / 按钮名称" />

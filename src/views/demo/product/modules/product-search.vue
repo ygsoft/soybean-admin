@@ -30,7 +30,7 @@ function search() {
   <NCard :bordered="false" size="small" class="card-wrapper">
     <NForm :model="model" label-placement="left" :label-width="80">
       <NGrid responsive="screen" item-responsive>
-        <NFormItemGi span="24 s:12 m:6" :label="$t('page.demo.product.productName')" path="productName" class="pr-24px">
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.productName')" path="productName" class="pr-24px">
           <NInput
             v-model:value="model.productName"
             clearable
@@ -38,7 +38,7 @@ function search() {
             @keyup.enter="search"
           />
         </NFormItemGi>
-        <NFormItemGi span="24 s:12 m:6" :label="$t('page.demo.product.category')" path="category" class="pr-24px">
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.category')" path="category" class="pr-24px">
           <NSelect
             v-model:value="model.category"
             :options="categoryOptions"
@@ -46,7 +46,7 @@ function search() {
             :placeholder="$t('page.demo.product.formCategory')"
           />
         </NFormItemGi>
-        <NFormItemGi span="24 s:12 m:6" :label="$t('page.demo.product.status')" path="status" class="pr-24px">
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.status')" path="status" class="pr-24px">
           <NSelect
             v-model:value="model.status"
             :options="statusOptions"
@@ -54,7 +54,7 @@ function search() {
             :placeholder="$t('page.demo.product.formStatus')"
           />
         </NFormItemGi>
-        <NFormItemGi span="24 s:12 m:6" :label="$t('page.demo.product.priceRange')" class="pr-24px">
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.priceRange')" class="pr-24px">
           <div class="w-full flex-y-center gap-8px">
             <NInputNumber
               v-model:value="model.minPrice"

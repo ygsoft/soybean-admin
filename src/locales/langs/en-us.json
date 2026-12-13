@@ -238,7 +238,9 @@
     "message": "My Messages",
     "user-center": "User Center",
     "manage_online": "Online Users",
-    "manage_log": "Logs"
+    "manage_log": "Logs",
+    "manage_dept": "Departments",
+    "manage_post": "Posts"
   },
   "page": {
     "login": {
@@ -571,7 +573,9 @@
       "rulePhone": "Invalid phone number",
       "ruleEmail": "Invalid email",
       "passwordTip": "Other devices will be logged out; this device stays logged in",
-      "passwordChanged": "Password changed, other devices logged out"
+      "passwordChanged": "Password changed, other devices logged out",
+      "dept": "Department",
+      "posts": "Posts"
     },
     "welcome": {
       "morning": "Good morning",
@@ -614,7 +618,13 @@
       "newPasswordPlaceholder": "New password, at least 6 characters; empty resets to the initial password",
       "deleteConfirm": "Delete user \"{name}\"?",
       "batchDeleteConfirm": "Delete the {count} selected users?",
-      "resetPwdTitle": "Reset Password: {name}"
+      "resetPwdTitle": "Reset Password: {name}",
+      "dept": "Department",
+      "posts": "Posts",
+      "selectDept": "Select department",
+      "selectPosts": "Select posts",
+      "allDepts": "All departments",
+      "deptSearch": "Search departments"
     },
     "manageRole": {
       "title": "Roles",
@@ -728,6 +738,37 @@
       "os": "OS",
       "loginTime": "Time",
       "retainTip": "Logs older than sys.log.retainDays are cleaned daily"
+    },
+    "manageDept": {
+      "title": "Departments",
+      "deptName": "Name",
+      "parent": "Parent",
+      "root": "Root",
+      "orderNum": "Order",
+      "leader": "Leader",
+      "phone": "Phone",
+      "email": "Email",
+      "addDept": "Add Department",
+      "editDept": "Edit Department",
+      "addChild": "Add Child",
+      "formDeptName": "Please enter name",
+      "selectParent": "Please select parent",
+      "deleteConfirm": "Delete department \"{name}\"?",
+      "ruleEmail": "Invalid email"
+    },
+    "managePost": {
+      "title": "Posts",
+      "postCode": "Code",
+      "postName": "Name",
+      "orderNum": "Order",
+      "remark": "Remark",
+      "addPost": "Add Post",
+      "editPost": "Edit Post",
+      "formPostCode": "Please enter code",
+      "formPostName": "Please enter name",
+      "codeExample": "e.g. manager",
+      "deleteConfirm": "Delete post \"{name}\"?",
+      "batchDeleteConfirm": "Delete the {count} selected posts?"
     }
   },
   "form": {

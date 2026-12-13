@@ -114,6 +114,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         }
       },
       {
+        name: 'manage_dept',
+        path: '/manage/dept',
+        component: 'view.manage_dept',
+        meta: {
+          title: 'manage_dept',
+          i18nKey: 'route.manage_dept'
+        }
+      },
+      {
         name: 'manage_dict',
         path: '/manage/dict',
         component: 'view.manage_dict',
@@ -165,6 +174,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'manage_online',
           i18nKey: 'route.manage_online'
+        }
+      },
+      {
+        name: 'manage_post',
+        path: '/manage/post',
+        component: 'view.manage_post',
+        meta: {
+          title: 'manage_post',
+          i18nKey: 'route.manage_post'
         }
       },
       {

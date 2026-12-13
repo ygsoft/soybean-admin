@@ -193,6 +193,10 @@ onMounted(load);
       </div>
       <NDescriptions :column="1" label-placement="left" size="small" class="mt-8px">
         <NDescriptionsItem :label="$t('page.userCenter.userName')">{{ profile?.userName }}</NDescriptionsItem>
+        <NDescriptionsItem :label="$t('page.userCenter.dept')">{{ profile?.deptName ?? '-' }}</NDescriptionsItem>
+        <NDescriptionsItem :label="$t('page.userCenter.posts')">
+          {{ profile?.postNames?.length ? profile.postNames.join('、') : '-' }}
+        </NDescriptionsItem>
         <NDescriptionsItem :label="$t('page.userCenter.roles')">
           <NSpace :size="4">
             <NTag v-for="r in profile?.roleNames ?? []" :key="r" size="small" type="info">{{ r }}</NTag>

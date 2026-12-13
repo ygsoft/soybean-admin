@@ -565,6 +565,12 @@ declare namespace App {
           saveSuccess: string;
         };
         manageUser: {
+          dept: string;
+          posts: string;
+          selectDept: string;
+          selectPosts: string;
+          allDepts: string;
+          deptSearch: string;
           title: string;
           userName: string;
           nickName: string;
@@ -700,7 +706,40 @@ declare namespace App {
           loginTime: string;
           retainTip: string;
         };
+        manageDept: {
+          title: string;
+          deptName: string;
+          parent: string;
+          root: string;
+          orderNum: string;
+          leader: string;
+          phone: string;
+          email: string;
+          addDept: string;
+          editDept: string;
+          addChild: string;
+          formDeptName: string;
+          selectParent: string;
+          deleteConfirm: string;
+          ruleEmail: string;
+        };
+        managePost: {
+          title: string;
+          postCode: string;
+          postName: string;
+          orderNum: string;
+          remark: string;
+          addPost: string;
+          editPost: string;
+          formPostCode: string;
+          formPostName: string;
+          codeExample: string;
+          deleteConfirm: string;
+          batchDeleteConfirm: string;
+        };
         userCenter: {
+          dept: string;
+          posts: string;
           title: string;
           tabProfile: string;
           tabPassword: string;

@@ -74,3 +74,49 @@ export function fetchUpdateMenu(id: number, data: Api.SystemManage.MenuEdit) {
 export function fetchDeleteMenu(id: number) {
   return request({ url: `${PREFIX}/menus/${id}`, method: 'delete' });
 }
+
+// ---------------- dept ----------------
+
+export function fetchGetDeptTree(params?: Api.SystemManage.DeptSearchParams) {
+  return request<Api.SystemManage.Dept[]>({ url: `${PREFIX}/depts`, params });
+}
+
+/** enabled dept tree, for selects and the dept tree in user manage */
+export function fetchGetDeptOptions() {
+  return request<Api.SystemManage.Dept[]>({ url: `${PREFIX}/depts/options` });
+}
+
+export function fetchCreateDept(data: Api.SystemManage.DeptEdit) {
+  return request<number>({ url: `${PREFIX}/depts`, method: 'post', data });
+}
+
+export function fetchUpdateDept(id: number, data: Api.SystemManage.DeptEdit) {
+  return request({ url: `${PREFIX}/depts/${id}`, method: 'put', data });
+}
+
+export function fetchDeleteDept(id: number) {
+  return request({ url: `${PREFIX}/depts/${id}`, method: 'delete' });
+}
+
+// ---------------- post ----------------
+
+export function fetchGetPostPage(params: Api.SystemManage.PostSearchParams) {
+  return request<Api.SystemManage.PostList>({ url: `${PREFIX}/posts`, params });
+}
+
+/** get all enabled posts */
+export function fetchGetAllPosts() {
+  return request<Api.SystemManage.Post[]>({ url: `${PREFIX}/posts/all` });
+}
+
+export function fetchCreatePost(data: Api.SystemManage.PostEdit) {
+  return request<number>({ url: `${PREFIX}/posts`, method: 'post', data });
+}
+
+export function fetchUpdatePost(id: number, data: Api.SystemManage.PostEdit) {
+  return request({ url: `${PREFIX}/posts/${id}`, method: 'put', data });
+}
+
+export function fetchDeletePosts(ids: number[]) {
+  return request({ url: `${PREFIX}/posts`, method: 'delete', params: { ids: ids.join(',') } });
+}

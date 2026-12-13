@@ -10,6 +10,8 @@ declare namespace Api {
       userEmail: string | null;
       avatar: string | null;
       roleNames: string[];
+      deptName: string | null;
+      postNames: string[];
       createTime: string;
     };
 

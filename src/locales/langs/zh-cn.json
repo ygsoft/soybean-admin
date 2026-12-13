@@ -238,7 +238,9 @@
     "message": "我的消息",
     "user-center": "个人中心",
     "manage_online": "在线用户",
-    "manage_log": "日志管理"
+    "manage_log": "日志管理",
+    "manage_dept": "部门管理",
+    "manage_post": "岗位管理"
   },
   "page": {
     "login": {
@@ -571,7 +573,9 @@
       "rulePhone": "手机号格式不正确",
       "ruleEmail": "邮箱格式不正确",
       "passwordTip": "修改后，其他设备上的登录会被强制退出，当前设备保持登录",
-      "passwordChanged": "密码已修改，其他设备已退出登录"
+      "passwordChanged": "密码已修改，其他设备已退出登录",
+      "dept": "部门",
+      "posts": "岗位"
     },
     "welcome": {
       "morning": "早上好",
@@ -614,7 +618,13 @@
       "newPasswordPlaceholder": "新密码，至少 6 位；留空则重置为初始密码",
       "deleteConfirm": "确认删除用户「{name}」？",
       "batchDeleteConfirm": "确认删除选中的 {count} 个用户？",
-      "resetPwdTitle": "重置密码：{name}"
+      "resetPwdTitle": "重置密码：{name}",
+      "dept": "部门",
+      "posts": "岗位",
+      "selectDept": "选择部门",
+      "selectPosts": "选择岗位",
+      "allDepts": "全部部门",
+      "deptSearch": "搜索部门"
     },
     "manageRole": {
       "title": "角色列表",
@@ -728,6 +738,37 @@
       "os": "操作系统",
       "loginTime": "时间",
       "retainTip": "超过保留天数（系统参数 sys.log.retainDays）的日志每天自动清理"
+    },
+    "manageDept": {
+      "title": "部门列表",
+      "deptName": "部门名称",
+      "parent": "上级部门",
+      "root": "顶级",
+      "orderNum": "排序",
+      "leader": "负责人",
+      "phone": "联系电话",
+      "email": "邮箱",
+      "addDept": "新增部门",
+      "editDept": "编辑部门",
+      "addChild": "新增下级",
+      "formDeptName": "请输入部门名称",
+      "selectParent": "请选择上级部门",
+      "deleteConfirm": "确认删除部门「{name}」？",
+      "ruleEmail": "邮箱格式不正确"
+    },
+    "managePost": {
+      "title": "岗位列表",
+      "postCode": "岗位编码",
+      "postName": "岗位名称",
+      "orderNum": "排序",
+      "remark": "备注",
+      "addPost": "新增岗位",
+      "editPost": "编辑岗位",
+      "formPostCode": "请输入岗位编码",
+      "formPostName": "请输入岗位名称",
+      "codeExample": "如：manager",
+      "deleteConfirm": "确认删除岗位「{name}」？",
+      "batchDeleteConfirm": "确认删除选中的 {count} 个岗位？"
     }
   },
   "form": {

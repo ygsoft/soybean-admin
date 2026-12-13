@@ -6,7 +6,9 @@ import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, Pagination
 import {
   fetchCreateUser,
   fetchDeleteUsers,
+  fetchGetAllPosts,
   fetchGetAllRoles,
+  fetchGetDeptOptions,
   fetchGetUserPage,
   fetchResetUserPassword,
   fetchUpdateUser
@@ -43,7 +45,8 @@ const search = reactive<Api.SystemManage.UserSearchParams>({
   userName: null,
   nickName: null,
   userPhone: null,
-  status: null
+  status: null,
+  deptId: null
 });
 const loading = ref(false);
 const data = ref<User[]>([]);
@@ -77,7 +80,8 @@ function handleSearch() {
 }
 
 function handleReset() {
-  Object.assign(search, { userName: null, nickName: null, userPhone: null, status: null });
+  Object.assign(search, { userName: null, nickName: null, userPhone: null, status: null, deptId: null });
+  selectedDeptKeys.value = [];
   handleSearch();
 }
 
@@ -111,6 +115,30 @@ async function getRoles() {
   }
 }
 
+// ---------------- dept tree / posts ----------------
+const deptTree = ref<Api.SystemManage.Dept[]>([]);
+const deptPattern = ref('');
+const selectedDeptKeys = ref<number[]>([]);
+
+async function getDepts() {
+  const { data: res, error } = await fetchGetDeptOptions();
+  if (!error) deptTree.value = res;
+}
+
+/** 左侧点部门：查这个部门及下级的用户；再点一次取消 */
+function onSelectDept(keys: Array<string | number>) {
+  selectedDeptKeys.value = keys as number[];
+  search.deptId = (keys[0] as number | undefined) ?? null;
+  handleSearch();
+}
+
+const postOptions = ref<{ label: string; value: number }[]>([]);
+
+async function getPosts() {
+  const { data: posts, error } = await fetchGetAllPosts();
+  if (!error) postOptions.value = posts.map(p => ({ label: p.postName, value: p.id }));
+}
+
 // ---------------- edit modal ----------------
 const modalVisible = ref(false);
 const editingId = ref<number | null>(null);
@@ -126,7 +154,10 @@ function createDefaultModel(): Api.SystemManage.UserEdit {
     userPhone: '',
     userEmail: '',
     status: '1',
-    roleIds: []
+    roleIds: [],
+    // 新增时默认放到左侧选中的部门
+    deptId: search.deptId ?? null,
+    postIds: []
   };
 }
 const model = ref<Api.SystemManage.UserEdit>(createDefaultModel());
@@ -157,7 +188,9 @@ function openEdit(row: User) {
     userPhone: row.userPhone ?? '',
     userEmail: row.userEmail ?? '',
     status: row.status ?? '1',
-    roleIds: [...row.roleIds]
+    roleIds: [...row.roleIds],
+    deptId: row.deptId,
+    postIds: [...(row.postIds ?? [])]
   };
   modalVisible.value = true;
 }
@@ -209,6 +242,7 @@ const columns = computed<DataTableColumns<User>>(() => [
   { type: 'selection', disabled: row => !canDelete(row) },
   { key: 'userName', title: $t('page.manageUser.userName'), minWidth: 100 },
   { key: 'nickName', title: $t('page.manageUser.nickName'), minWidth: 100 },
+  { key: 'deptName', title: $t('page.manageUser.dept'), minWidth: 100, render: row => row.deptName ?? '-' },
   {
     key: 'userGender',
     title: $t('page.manageUser.gender'),
@@ -273,94 +307,134 @@ const columns = computed<DataTableColumns<User>>(() => [
 onMounted(() => {
   getData();
   getRoles();
+  getDepts();
+  getPosts();
 });
 </script>
 
 <template>
   <div class="min-h-500px flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
-    <NCard :bordered="false" size="small" class="card-wrapper">
-      <NForm
-        :model="search"
-        label-placement="left"
-        :label-width="60"
-        inline
-        :show-feedback="false"
-        class="flex-wrap gap-y-12px"
-      >
-        <NFormItem :label="$t('page.manageUser.userName')">
-          <NInput
-            v-model:value="search.userName"
-            clearable
-            :placeholder="$t('page.manageUser.userName')"
-            @keyup.enter="handleSearch"
-          />
-        </NFormItem>
-        <NFormItem :label="$t('page.manageUser.nickName')">
-          <NInput
-            v-model:value="search.nickName"
-            clearable
-            :placeholder="$t('page.manageUser.nickName')"
-            @keyup.enter="handleSearch"
-          />
-        </NFormItem>
-        <NFormItem :label="$t('page.manageUser.phone')">
-          <NInput
-            v-model:value="search.userPhone"
-            clearable
-            :placeholder="$t('page.manageUser.phone')"
-            @keyup.enter="handleSearch"
-          />
-        </NFormItem>
-        <NFormItem :label="$t('page.manage.status')">
-          <NSelect
-            v-model:value="search.status"
-            :options="statusOptions"
-            clearable
-            :placeholder="$t('page.manage.all')"
-            class="w-120px"
-          />
-        </NFormItem>
-        <NFormItem>
-          <NSpace>
-            <NButton type="primary" @click="handleSearch">{{ $t('common.search') }}</NButton>
-            <NButton @click="handleReset">{{ $t('common.reset') }}</NButton>
-          </NSpace>
-        </NFormItem>
-      </NForm>
-    </NCard>
-
-    <NCard :title="$t('page.manageUser.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
-      <template #header-extra>
-        <NSpace>
-          <NButton v-if="hasAuth('sys:user:add')" type="primary" size="small" @click="openAdd">
-            {{ $t('common.add') }}
-          </NButton>
-          <NPopconfirm v-if="hasAuth('sys:user:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
-            <template #trigger>
-              <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
-                {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
-              </NButton>
-            </template>
-            {{ $t('page.manageUser.batchDeleteConfirm', { count: checkedRowKeys.length }) }}
-          </NPopconfirm>
-        </NSpace>
-      </template>
-      <NDataTable
-        :flex-height="!appStore.isMobile"
-        class="sm:h-full"
-        v-model:checked-row-keys="checkedRowKeys"
-        remote
+    <div class="flex gap-12px sm:flex-1-hidden lt-sm:flex-col">
+      <NCard
+        :bordered="false"
         size="small"
-        :columns="columns"
-        :data="data"
-        :loading="loading"
-        :pagination="pagination"
-        :row-key="rowKey"
-        :scroll-x="1200"
-        @update:page="onPageChange"
-        @update:page-size="onPageSizeChange"
-      />
-    </NCard>
+        class="card-wrapper w-240px shrink-0 lt-sm:w-full"
+        content-class="flex-col gap-8px overflow-hidden"
+      >
+        <NInput v-model:value="deptPattern" clearable size="small" :placeholder="$t('page.manageUser.deptSearch')" />
+        <div
+          class="cursor-pointer rounded px-8px py-4px text-13px"
+          :class="search.deptId === null ? 'bg-primary/10 text-primary' : ''"
+          @click="onSelectDept([])"
+        >
+          {{ $t('page.manageUser.allDepts') }}
+        </div>
+        <NTree
+          v-if="deptTree.length"
+          :data="deptTree"
+          key-field="id"
+          label-field="deptName"
+          children-field="children"
+          block-line
+          default-expand-all
+          :pattern="deptPattern"
+          :show-irrelevant-nodes="false"
+          :selected-keys="selectedDeptKeys"
+          class="flex-1-hidden overflow-auto"
+          @update:selected-keys="onSelectDept"
+        />
+      </NCard>
+      <div class="min-w-0 flex-col-stretch flex-1 gap-12px overflow-hidden">
+        <NCard :bordered="false" size="small" class="card-wrapper">
+          <NForm
+            :model="search"
+            label-placement="left"
+            :label-width="60"
+            inline
+            :show-feedback="false"
+            class="flex-wrap gap-y-12px"
+          >
+            <NFormItem :label="$t('page.manageUser.userName')">
+              <NInput
+                v-model:value="search.userName"
+                clearable
+                :placeholder="$t('page.manageUser.userName')"
+                @keyup.enter="handleSearch"
+              />
+            </NFormItem>
+            <NFormItem :label="$t('page.manageUser.nickName')">
+              <NInput
+                v-model:value="search.nickName"
+                clearable
+                :placeholder="$t('page.manageUser.nickName')"
+                @keyup.enter="handleSearch"
+              />
+            </NFormItem>
+            <NFormItem :label="$t('page.manageUser.phone')">
+              <NInput
+                v-model:value="search.userPhone"
+                clearable
+                :placeholder="$t('page.manageUser.phone')"
+                @keyup.enter="handleSearch"
+              />
+            </NFormItem>
+            <NFormItem :label="$t('page.manage.status')">
+              <NSelect
+                v-model:value="search.status"
+                :options="statusOptions"
+                clearable
+                :placeholder="$t('page.manage.all')"
+                class="w-120px"
+              />
+            </NFormItem>
+            <NFormItem>
+              <NSpace>
+                <NButton type="primary" @click="handleSearch">{{ $t('common.search') }}</NButton>
+                <NButton @click="handleReset">{{ $t('common.reset') }}</NButton>
+              </NSpace>
+            </NFormItem>
+          </NForm>
+        </NCard>
+
+        <NCard
+          :title="$t('page.manageUser.title')"
+          :bordered="false"
+          size="small"
+          class="card-wrapper sm:flex-1-hidden"
+        >
+          <template #header-extra>
+            <NSpace>
+              <NButton v-if="hasAuth('sys:user:add')" type="primary" size="small" @click="openAdd">
+                {{ $t('common.add') }}
+              </NButton>
+              <NPopconfirm v-if="hasAuth('sys:user:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
+                <template #trigger>
+                  <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
+                    {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+                  </NButton>
+                </template>
+                {{ $t('page.manageUser.batchDeleteConfirm', { count: checkedRowKeys.length }) }}
+              </NPopconfirm>
+            </NSpace>
+          </template>
+          <NDataTable
+            :flex-height="!appStore.isMobile"
+            class="sm:h-full"
+            v-model:checked-row-keys="checkedRowKeys"
+            remote
+            size="small"
+            :columns="columns"
+            :data="data"
+            :loading="loading"
+            :pagination="pagination"
+            :row-key="rowKey"
+            :scroll-x="1200"
+            @update:page="onPageChange"
+            @update:page-size="onPageSizeChange"
+          />
+        </NCard>
+      </div>
+    </div>
 
     <NModal
       v-model:show="modalVisible"
@@ -395,6 +469,26 @@ onMounted(() => {
         </NFormItem>
         <NFormItem :label="$t('page.manageUser.email')" path="userEmail">
           <NInput v-model:value="model.userEmail" :placeholder="$t('page.manageUser.email')" />
+        </NFormItem>
+        <NFormItem :label="$t('page.manageUser.dept')" path="deptId">
+          <NTreeSelect
+            v-model:value="model.deptId"
+            :options="deptTree"
+            key-field="id"
+            label-field="deptName"
+            children-field="children"
+            default-expand-all
+            clearable
+            :placeholder="$t('page.manageUser.selectDept')"
+          />
+        </NFormItem>
+        <NFormItem :label="$t('page.manageUser.posts')" path="postIds">
+          <NSelect
+            v-model:value="model.postIds"
+            multiple
+            :options="postOptions"
+            :placeholder="$t('page.manageUser.selectPosts')"
+          />
         </NFormItem>
         <NFormItem :label="$t('page.manage.status')" path="status">
           <NRadioGroup v-model:value="model.status">

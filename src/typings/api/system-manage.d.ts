@@ -19,6 +19,9 @@ declare namespace Api {
       userEmail: string | null;
       roleIds: number[];
       roleCodes: string[];
+      deptId: number | null;
+      deptName: string | null;
+      postIds: number[];
     }>;
 
     type UserSearchParams = CommonSearchParams & {
@@ -26,6 +29,8 @@ declare namespace Api {
       nickName?: string | null;
       userPhone?: string | null;
       status?: EnableStatus | null;
+      /** includes sub departments */
+      deptId?: number | null;
     };
 
     type UserList = Common.PaginatingQueryRecord<User>;
@@ -40,6 +45,58 @@ declare namespace Api {
       userEmail: string;
       status: EnableStatus;
       roleIds: number[];
+      deptId: number | null;
+      postIds: number[];
+    };
+
+    type Dept = Common.CommonRecord<{
+      parentId: number;
+      ancestors: string;
+      deptName: string;
+      orderNum: number;
+      leader: string | null;
+      phone: string | null;
+      email: string | null;
+      children?: Dept[];
+    }>;
+
+    type DeptSearchParams = {
+      deptName?: string | null;
+      status?: EnableStatus | null;
+    };
+
+    type DeptEdit = {
+      /** 0 means root */
+      parentId: number;
+      deptName: string;
+      orderNum: number;
+      leader: string;
+      phone: string;
+      email: string;
+      status: EnableStatus;
+    };
+
+    type Post = Common.CommonRecord<{
+      postCode: string;
+      postName: string;
+      orderNum: number;
+      remark: string | null;
+    }>;
+
+    type PostSearchParams = CommonSearchParams & {
+      postCode?: string | null;
+      postName?: string | null;
+      status?: EnableStatus | null;
+    };
+
+    type PostList = Common.PaginatingQueryRecord<Post>;
+
+    type PostEdit = {
+      postCode: string;
+      postName: string;
+      orderNum: number;
+      status: EnableStatus;
+      remark: string;
     };
 
     type Role = Common.CommonRecord<{

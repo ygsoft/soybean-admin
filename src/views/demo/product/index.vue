@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { h, reactive, ref } from 'vue';
-import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
-import { productCategoryRecord, productStatusRecord } from '@/constants/demo';
+import { NButton, NPopconfirm, NSpace } from 'naive-ui';
 import { exportProducts, fetchDeleteProducts, fetchGetProductPage } from '@/service/api';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 import { defaultTransform, useNaivePaginatedTable, useTableOperate } from '@/hooks/common/table';
+import DictTag from '@/components/custom/dict-tag.vue';
 import ProductOperateDrawer from './modules/product-operate-drawer.vue';
 import ProductSearch from './modules/product-search.vue';
 
@@ -49,7 +49,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         title: $t('page.demo.product.category'),
         align: 'center',
         width: 90,
-        render: row => h(NTag, { size: 'small', type: 'info' }, () => $t(productCategoryRecord[row.category]))
+        render: row => h(DictTag, { dict: 'product_category', value: row.category })
       },
       {
         key: 'price',
@@ -64,10 +64,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         title: $t('page.demo.product.status'),
         align: 'center',
         width: 90,
-        render: row =>
-          h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
-            $t(productStatusRecord[row.status])
-          )
+        render: row => h(DictTag, { dict: 'product_status', value: row.status })
       },
       {
         key: 'remark',

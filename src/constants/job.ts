@@ -1,4 +1,9 @@
-export { toTranslatedOptions } from './demo';
+import { $t } from '@/locales';
+
+/** record -> naive select options (label translated at call time, call it inside computed for i18n switch) */
+export function toTranslatedOptions<T extends string>(record: Record<T, App.I18n.I18nKey>) {
+  return (Object.keys(record) as T[]).map(value => ({ value, label: $t(record[value]) }));
+}
 
 export const jobStatusRecord: Record<Api.Job.JobStatus, App.I18n.I18nKey> = {
   '1': 'page.job.statusRunning',

@@ -8,8 +8,8 @@ declare namespace Api {
     type CommonSearchParams = Common.CommonSearchParams;
     type EnableStatus = Common.EnableStatus;
 
-    /** user gender: "1" male, "2" female */
-    type UserGender = '1' | '2';
+    /** user gender, dict: user_gender */
+    type UserGender = string;
 
     type User = Common.CommonRecord<{
       userName: string;

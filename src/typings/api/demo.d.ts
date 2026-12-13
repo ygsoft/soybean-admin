@@ -5,11 +5,11 @@ declare namespace Api {
    * backend api module: "demo" (rongsoft)
    */
   namespace Demo {
-    /** product category: "1" digital, "2" clothing, "3" food */
-    type ProductCategory = '1' | '2' | '3';
+    /** product category, dict: product_category */
+    type ProductCategory = string;
 
-    /** product status: "1" on sale, "2" off sale */
-    type ProductStatus = '1' | '2';
+    /** product status, dict: product_status */
+    type ProductStatus = string;
 
     type Product = {
       id: number;

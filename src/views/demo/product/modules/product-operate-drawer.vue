@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { FormInst, FormRules } from 'naive-ui';
-import { productCategoryRecord, productStatusRecord, toTranslatedOptions } from '@/constants/demo';
 import { fetchCreateProduct, fetchUpdateProduct } from '@/service/api';
 import { $t } from '@/locales';
+import { useDictStore } from '@/store/modules/dict';
 
 defineOptions({ name: 'ProductOperateDrawer' });
 
@@ -31,8 +31,7 @@ const title = computed(() =>
   props.operateType === 'add' ? $t('page.demo.product.addProduct') : $t('page.demo.product.editProduct')
 );
 
-const categoryOptions = computed(() => toTranslatedOptions(productCategoryRecord));
-const statusOptions = computed(() => toTranslatedOptions(productStatusRecord));
+const dictStore = useDictStore();
 
 function createDefaultModel(): Api.Demo.ProductEdit {
   return {
@@ -40,7 +39,8 @@ function createDefaultModel(): Api.Demo.ProductEdit {
     category: null,
     price: null,
     stock: 0,
-    status: '1',
+    // 字典里标记为默认的状态（未加载完时先用 '1'）
+    status: dictStore.defaultValue('product_status') ?? '1',
     remark: ''
   };
 }
@@ -114,9 +114,9 @@ watch(visible, () => {
           />
         </NFormItem>
         <NFormItem :label="$t('page.demo.product.category')" path="category">
-          <NSelect
+          <DictSelect
             v-model:value="model.category"
-            :options="categoryOptions"
+            dict="product_category"
             :placeholder="$t('page.demo.product.formCategory')"
           />
         </NFormItem>
@@ -141,9 +141,7 @@ watch(visible, () => {
           />
         </NFormItem>
         <NFormItem :label="$t('page.demo.product.status')" path="status">
-          <NRadioGroup v-model:value="model.status">
-            <NRadio v-for="item in statusOptions" :key="item.value" :value="item.value" :label="item.label" />
-          </NRadioGroup>
+          <DictSelect v-model:value="model.status" dict="product_status" mode="radio" />
         </NFormItem>
         <NFormItem :label="$t('page.demo.product.remark')" path="remark">
           <NInput

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { productCategoryRecord, productStatusRecord, toTranslatedOptions } from '@/constants/demo';
 import { $t } from '@/locales';
 
 defineOptions({ name: 'ProductSearch' });
@@ -13,9 +12,6 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const model = defineModel<Api.Demo.ProductSearchParams>('model', { required: true });
-
-const categoryOptions = computed(() => toTranslatedOptions(productCategoryRecord));
-const statusOptions = computed(() => toTranslatedOptions(productStatusRecord));
 
 /** 日期区间选择器 <-> createTimeStart / createTimeEnd */
 const createTimeRange = computed<[string, string] | null>({
@@ -51,17 +47,17 @@ function search() {
           />
         </NFormItemGi>
         <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.category')" path="category" class="pr-24px">
-          <NSelect
+          <DictSelect
             v-model:value="model.category"
-            :options="categoryOptions"
+            dict="product_category"
             clearable
             :placeholder="$t('page.demo.product.formCategory')"
           />
         </NFormItemGi>
         <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.status')" path="status" class="pr-24px">
-          <NSelect
+          <DictSelect
             v-model:value="model.status"
-            :options="statusOptions"
+            dict="product_status"
             clearable
             :placeholder="$t('page.demo.product.formStatus')"
           />

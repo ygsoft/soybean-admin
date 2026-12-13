@@ -12,6 +12,7 @@ import {
 } from '@/service/api';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
+import DictTag from '@/components/custom/dict-tag.vue';
 
 defineOptions({ name: 'ManageUser' });
 
@@ -23,10 +24,6 @@ const appStore = useAppStore();
 const statusOptions = [
   { label: '启用', value: '1' },
   { label: '禁用', value: '2' }
-];
-const genderOptions = [
-  { label: '男', value: '1' },
-  { label: '女', value: '2' }
 ];
 
 // ---------------- list ----------------
@@ -205,7 +202,7 @@ const columns = computed<DataTableColumns<User>>(() => [
     key: 'userGender',
     title: '性别',
     width: 70,
-    render: row => genderOptions.find(g => g.value === row.userGender)?.label ?? '-'
+    render: row => h(DictTag, { dict: 'user_gender', value: row.userGender })
   },
   { key: 'userPhone', title: '手机号', width: 130 },
   { key: 'userEmail', title: '邮箱', minWidth: 160 },
@@ -345,9 +342,7 @@ onMounted(() => {
           <NInput v-model:value="model.nickName" placeholder="昵称" />
         </NFormItem>
         <NFormItem label="性别" path="userGender">
-          <NRadioGroup v-model:value="model.userGender">
-            <NRadio v-for="g in genderOptions" :key="g.value" :value="g.value" :label="g.label" />
-          </NRadioGroup>
+          <DictSelect v-model:value="model.userGender" dict="user_gender" mode="radio" />
         </NFormItem>
         <NFormItem label="手机号" path="userPhone">
           <NInput v-model:value="model.userPhone" placeholder="手机号" />

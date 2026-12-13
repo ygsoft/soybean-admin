@@ -346,7 +346,9 @@
         "batchDeleteConfirm": "Delete the {count} selected products?",
         "createTimeRange": "Create Date",
         "startDate": "Start Date",
-        "endDate": "End Date"
+        "endDate": "End Date",
+        "deptName": "Department",
+        "createBy": "Created By"
       }
     },
     "job": {

@@ -74,6 +74,14 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         minWidth: 160,
         ellipsis: { tooltip: true }
       },
+      {
+        key: 'deptName',
+        title: $t('page.demo.product.deptName'),
+        align: 'center',
+        width: 110,
+        render: row => row.deptName ?? '-'
+      },
+      { key: 'createBy', title: $t('page.demo.product.createBy'), align: 'center', width: 100 },
       { key: 'createTime', title: $t('page.demo.product.createTime'), align: 'center', width: 170 },
       {
         key: 'operate',

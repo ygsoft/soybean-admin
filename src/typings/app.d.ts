@@ -989,6 +989,8 @@ declare namespace App {
         };
         demo: {
           product: {
+            deptName: string;
+            createBy: string;
             title: string;
             productName: string;
             category: string;

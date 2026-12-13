@@ -346,7 +346,9 @@
         "batchDeleteConfirm": "确认删除选中的 {count} 个商品？",
         "createTimeRange": "创建日期",
         "startDate": "开始日期",
-        "endDate": "结束日期"
+        "endDate": "结束日期",
+        "deptName": "归属部门",
+        "createBy": "创建人"
       }
     },
     "job": {

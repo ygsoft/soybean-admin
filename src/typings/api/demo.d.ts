@@ -19,6 +19,8 @@ declare namespace Api {
       stock: number;
       status: ProductStatus;
       remark: string | null;
+      deptId: number | null;
+      deptName: string | null;
       createBy: string;
       createTime: string;
       updateBy: string;

@@ -642,7 +642,18 @@
       "permissionSaved": "Saved; takes effect after affected users log in again",
       "deleteConfirm": "Delete role \"{name}\"?",
       "batchDeleteConfirm": "Delete the {count} selected roles?",
-      "assignPermissionTitle": "Permissions: {name}"
+      "assignPermissionTitle": "Permissions: {name}",
+      "dataScope": "Data Scope",
+      "dataScopeCol": "Data Scope",
+      "dataScopeTitle": "Data Scope: {name}",
+      "customDepts": "Departments",
+      "expandAll": "Expand all",
+      "checkAll": "Check all",
+      "uncheckAll": "Uncheck all",
+      "customTip": "Sub departments are not included automatically",
+      "scopeTip": "Department scopes use the user's own department; users without a department only see their own data",
+      "selectDepts": "Please check departments",
+      "dataScopeSaved": "Saved, takes effect immediately"
     },
     "manageMenu": {
       "typeDir": "Directory",

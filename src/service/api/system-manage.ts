@@ -120,3 +120,14 @@ export function fetchUpdatePost(id: number, data: Api.SystemManage.PostEdit) {
 export function fetchDeletePosts(ids: number[]) {
   return request({ url: `${PREFIX}/posts`, method: 'delete', params: { ids: ids.join(',') } });
 }
+
+// ---------------- role data scope ----------------
+
+export function fetchGetRoleDataScope(id: number) {
+  return request<Api.SystemManage.RoleDataScope>({ url: `${PREFIX}/roles/${id}/dataScope` });
+}
+
+/** takes effect immediately */
+export function fetchUpdateRoleDataScope(id: number, data: Api.SystemManage.RoleDataScope) {
+  return request({ url: `${PREFIX}/roles/${id}/dataScope`, method: 'put', data });
+}

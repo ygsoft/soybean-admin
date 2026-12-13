@@ -642,7 +642,18 @@
       "permissionSaved": "权限已保存，相关用户重新登录后生效",
       "deleteConfirm": "确认删除角色「{name}」？",
       "batchDeleteConfirm": "确认删除选中的 {count} 个角色？",
-      "assignPermissionTitle": "分配权限：{name}"
+      "assignPermissionTitle": "分配权限：{name}",
+      "dataScope": "数据权限",
+      "dataScopeCol": "数据范围",
+      "dataScopeTitle": "数据权限：{name}",
+      "customDepts": "部门",
+      "expandAll": "展开全部",
+      "checkAll": "全选",
+      "uncheckAll": "全不选",
+      "customTip": "勾选的部门不自动包含下级，需要下级请一并勾选",
+      "scopeTip": "本部门、本部门及下级按用户自己所在的部门计算；没有部门的用户只能看自己的数据",
+      "selectDepts": "请勾选部门",
+      "dataScopeSaved": "数据权限已保存，立即生效"
     },
     "manageMenu": {
       "typeDir": "目录",

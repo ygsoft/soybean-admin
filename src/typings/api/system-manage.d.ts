@@ -99,10 +99,20 @@ declare namespace Api {
       remark: string;
     };
 
+    /** dict data_scope: "1" all, "2" custom depts, "3" own dept, "4" own dept and children, "5" self only */
+    type DataScopeType = '1' | '2' | '3' | '4' | '5';
+
+    type RoleDataScope = {
+      dataScope: DataScopeType;
+      /** only when dataScope is "2", sub departments are not included automatically */
+      deptIds: number[];
+    };
+
     type Role = Common.CommonRecord<{
       roleName: string;
       roleCode: string;
       roleDesc: string | null;
+      dataScope: DataScopeType | null;
     }>;
 
     type RoleSearchParams = CommonSearchParams & {

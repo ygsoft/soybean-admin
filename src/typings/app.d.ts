@@ -594,6 +594,17 @@ declare namespace App {
           resetPwdTitle: string;
         };
         manageRole: {
+          dataScope: string;
+          dataScopeCol: string;
+          dataScopeTitle: string;
+          customDepts: string;
+          expandAll: string;
+          checkAll: string;
+          uncheckAll: string;
+          customTip: string;
+          scopeTip: string;
+          selectDepts: string;
+          dataScopeSaved: string;
           title: string;
           roleName: string;
           roleCode: string;

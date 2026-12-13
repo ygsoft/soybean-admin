@@ -6,15 +6,19 @@ import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, Pagination
 import {
   fetchCreateRole,
   fetchDeleteRoles,
+  fetchGetDeptOptions,
+  fetchGetRoleDataScope,
   fetchGetMenuTree,
   fetchGetRoleMenuIds,
   fetchGetRolePage,
   fetchUpdateRole,
+  fetchUpdateRoleDataScope,
   fetchUpdateRoleMenus
 } from '@/service/api';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
+import DictTag from '@/components/custom/dict-tag.vue';
 
 defineOptions({ name: 'ManageRole' });
 
@@ -209,12 +213,72 @@ async function handleSavePermission() {
   }
 }
 
+// ---------------- data scope modal ----------------
+const scopeVisible = ref(false);
+const scopeRole = ref<Role | null>(null);
+const scopeLoading = ref(false);
+const scopeSaving = ref(false);
+const scopeModel = reactive<Api.SystemManage.RoleDataScope>({ dataScope: '5', deptIds: [] });
+const scopeDeptTree = ref<Api.SystemManage.Dept[]>([]);
+const scopeExpandAll = ref(true);
+
+/** 自定义部门时，勾选一个部门可以一并勾选它的下级 */
+function collectIds(list: Api.SystemManage.Dept[], ids: number[] = []) {
+  list.forEach(d => {
+    ids.push(d.id);
+    if (d.children?.length) collectIds(d.children, ids);
+  });
+  return ids;
+}
+
+async function openDataScope(row: Role) {
+  scopeRole.value = row;
+  scopeVisible.value = true;
+  scopeLoading.value = true;
+  const [scopeRes, deptRes] = await Promise.all([fetchGetRoleDataScope(row.id), fetchGetDeptOptions()]);
+  scopeLoading.value = false;
+  if (!scopeRes.error) {
+    scopeModel.dataScope = scopeRes.data.dataScope;
+    scopeModel.deptIds = [...scopeRes.data.deptIds];
+  }
+  if (!deptRes.error) scopeDeptTree.value = deptRes.data;
+}
+
+function checkAllDepts(all: boolean) {
+  scopeModel.deptIds = all ? collectIds(scopeDeptTree.value) : [];
+}
+
+async function handleSaveDataScope() {
+  if (!scopeRole.value) return;
+  if (scopeModel.dataScope === '2' && !scopeModel.deptIds.length) {
+    window.$message?.error($t('page.manageRole.selectDepts'));
+    return;
+  }
+  scopeSaving.value = true;
+  const { error } = await fetchUpdateRoleDataScope(scopeRole.value.id, {
+    dataScope: scopeModel.dataScope,
+    deptIds: scopeModel.dataScope === '2' ? scopeModel.deptIds : []
+  });
+  scopeSaving.value = false;
+  if (!error) {
+    window.$message?.success($t('page.manageRole.dataScopeSaved'));
+    scopeVisible.value = false;
+    getData();
+  }
+}
+
 // ---------------- columns ----------------
 const columns = computed<DataTableColumns<Role>>(() => [
   { type: 'selection', disabled: row => row.roleCode === SUPER_ROLE },
   { key: 'roleName', title: $t('page.manageRole.roleName'), minWidth: 120 },
   { key: 'roleCode', title: $t('page.manageRole.roleCode'), minWidth: 120 },
   { key: 'roleDesc', title: $t('page.manageRole.roleDesc'), minWidth: 160 },
+  {
+    key: 'dataScope',
+    title: $t('page.manageRole.dataScopeCol'),
+    width: 120,
+    render: row => h(DictTag, { dict: 'data_scope', value: row.roleCode === SUPER_ROLE ? '1' : row.dataScope })
+  },
   {
     key: 'status',
     title: $t('page.manage.status'),
@@ -228,7 +292,7 @@ const columns = computed<DataTableColumns<Role>>(() => [
   {
     key: 'operate',
     title: $t('common.operate'),
-    width: 230,
+    width: 320,
     fixed: 'right',
     render: row => {
       const isSuper = row.roleCode === SUPER_ROLE;
@@ -245,6 +309,11 @@ const columns = computed<DataTableColumns<Role>>(() => [
           h(NButton, { size: 'small', onClick: () => openPermission(row) }, () =>
             $t('page.manageRole.assignPermission')
           )
+        );
+      }
+      if (hasAuth('sys:role:dataScope') && row.roleCode !== SUPER_ROLE) {
+        btns.push(
+          h(NButton, { size: 'small', onClick: () => openDataScope(row) }, () => $t('page.manageRole.dataScope'))
         );
       }
       if (hasAuth('sys:role:delete') && !isSuper) {
@@ -408,6 +477,57 @@ onMounted(getData);
         <NSpace justify="end">
           <NButton @click="permVisible = false">{{ $t('common.cancel') }}</NButton>
           <NButton type="primary" :loading="permSaving" @click="handleSavePermission">
+            {{ $t('page.manage.save') }}
+          </NButton>
+        </NSpace>
+      </template>
+    </NModal>
+    <NModal
+      v-model:show="scopeVisible"
+      preset="card"
+      :title="$t('page.manageRole.dataScopeTitle', { name: scopeRole?.roleName ?? '' })"
+      class="w-520px"
+    >
+      <NSpin :show="scopeLoading">
+        <NForm label-placement="left" :label-width="90">
+          <NFormItem :label="$t('page.manageRole.dataScopeCol')">
+            <DictSelect
+              :value="scopeModel.dataScope"
+              dict="data_scope"
+              @update:value="v => (scopeModel.dataScope = (v ?? '5') as Api.SystemManage.DataScopeType)"
+            />
+          </NFormItem>
+          <NFormItem v-if="scopeModel.dataScope === '2'" :label="$t('page.manageRole.customDepts')">
+            <div class="w-full">
+              <NSpace :size="12" class="mb-8px">
+                <NCheckbox v-model:checked="scopeExpandAll">{{ $t('page.manageRole.expandAll') }}</NCheckbox>
+                <NButton text type="primary" @click="checkAllDepts(true)">{{ $t('page.manageRole.checkAll') }}</NButton>
+                <NButton text @click="checkAllDepts(false)">{{ $t('page.manageRole.uncheckAll') }}</NButton>
+              </NSpace>
+              <NScrollbar class="max-h-50vh rounded border border-gray-200 p-8px dark:border-gray-700">
+                <NTree
+                  :key="String(scopeExpandAll)"
+                  checkable
+                  block-line
+                  :default-expand-all="scopeExpandAll"
+                  :data="scopeDeptTree"
+                  key-field="id"
+                  label-field="deptName"
+                  children-field="children"
+                  :checked-keys="scopeModel.deptIds"
+                  @update:checked-keys="(keys: Array<string | number>) => (scopeModel.deptIds = keys as number[])"
+                />
+              </NScrollbar>
+              <div class="mt-6px text-12px text-#999">{{ $t('page.manageRole.customTip') }}</div>
+            </div>
+          </NFormItem>
+          <div v-else class="pl-90px text-12px text-#999">{{ $t('page.manageRole.scopeTip') }}</div>
+        </NForm>
+      </NSpin>
+      <template #footer>
+        <NSpace justify="end">
+          <NButton @click="scopeVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" :loading="scopeSaving" @click="handleSaveDataScope">
             {{ $t('page.manage.save') }}
           </NButton>
         </NSpace>

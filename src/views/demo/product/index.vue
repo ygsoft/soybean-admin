@@ -154,27 +154,33 @@ async function handleExport() {
     <NCard :title="$t('page.demo.product.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <!-- 覆盖默认的新增/批量删除按钮，按权限显示 -->
+          <!--
+            覆盖默认的新增/批量删除按钮，按权限显示。
+            注意：外面必须包一层始终渲染的元素（NSpace）。如果插槽里的按钮全被 v-if 隐藏，
+            Vue 会把插槽当成空的，转而显示 TableHeaderOperation 自带的默认按钮（不受权限控制）。
+          -->
           <template #default>
-            <NButton v-if="hasAuth('demo:product:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NButton
-              v-if="hasAuth('demo:product:delete')"
-              size="small"
-              ghost
-              type="error"
-              :disabled="checkedRowKeys.length === 0"
-              @click="confirmBatchDelete"
-            >
-              <template #icon>
-                <icon-ic-round-delete class="text-icon" />
-              </template>
-              {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
-            </NButton>
+            <NSpace :size="12" wrap>
+              <NButton v-if="hasAuth('demo:product:add')" size="small" ghost type="primary" @click="handleAdd">
+                <template #icon>
+                  <icon-ic-round-plus class="text-icon" />
+                </template>
+                {{ $t('common.add') }}
+              </NButton>
+              <NButton
+                v-if="hasAuth('demo:product:delete')"
+                size="small"
+                ghost
+                type="error"
+                :disabled="checkedRowKeys.length === 0"
+                @click="confirmBatchDelete"
+              >
+                <template #icon>
+                  <icon-ic-round-delete class="text-icon" />
+                </template>
+                {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+              </NButton>
+            </NSpace>
           </template>
           <template #suffix>
             <NButton v-if="hasAuth('demo:product:export')" size="small" :loading="exporting" @click="handleExport">

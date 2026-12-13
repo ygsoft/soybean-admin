@@ -4,6 +4,7 @@ import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { fetchCreateMenu, fetchDeleteMenu, fetchGetMenuTree, fetchUpdateMenu } from '@/service/api';
+import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 import { views } from '@/router/elegant/imports';
@@ -16,24 +17,24 @@ type MenuEdit = Api.SystemManage.MenuEdit;
 const { hasAuth } = useAuth();
 const appStore = useAppStore();
 
-const menuTypeOptions = [
-  { label: '目录', value: '1' },
-  { label: '菜单', value: '2' },
-  { label: '按钮', value: '3' }
-];
+const menuTypeOptions = computed(() => [
+  { label: $t('page.manageMenu.typeDir'), value: '1' },
+  { label: $t('page.manageMenu.typeMenu'), value: '2' },
+  { label: $t('page.manageMenu.typeButton'), value: '3' }
+]);
 const menuTypeTag: Record<string, 'default' | 'primary' | 'info'> = { '1': 'default', '2': 'primary', '3': 'info' };
-const statusOptions = [
-  { label: '启用', value: '1' },
-  { label: '禁用', value: '2' }
-];
-const iconTypeOptions = [
+const statusOptions = computed(() => [
+  { label: $t('page.manage.enabled'), value: '1' },
+  { label: $t('page.manage.disabled'), value: '2' }
+]);
+const iconTypeOptions = computed(() => [
   { label: 'iconify', value: '1' },
-  { label: '本地图标', value: '2' }
-];
-const layoutOptions = [
-  { label: 'base（带菜单和顶栏）', value: 'base' },
-  { label: 'blank（空白页）', value: 'blank' }
-];
+  { label: $t('page.manageMenu.localIcon'), value: '2' }
+]);
+const layoutOptions = computed(() => [
+  { label: $t('page.manageMenu.layoutBase'), value: 'base' },
+  { label: $t('page.manageMenu.layoutBlank'), value: 'blank' }
+]);
 /** 前端已有的页面组件，来自 elegant-router 生成的 imports.ts */
 const pageOptions = Object.keys(views).map(k => ({ label: k, value: k }));
 
@@ -66,7 +67,7 @@ async function getData() {
 async function handleDelete(row: Menu) {
   const { error } = await fetchDeleteMenu(row.id);
   if (!error) {
-    window.$message?.success('删除成功');
+    window.$message?.success($t('common.deleteSuccess'));
     getData();
   }
 }
@@ -112,12 +113,12 @@ const needLayout = computed(() => !isButton.value && isTop.value);
 const needPage = computed(() => model.value.menuType === '2');
 
 const rules = computed<FormRules>(() => {
-  const r: FormRules = { menuName: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }] };
+  const r: FormRules = { menuName: [{ required: true, message: $t('page.manageMenu.formMenuName'), trigger: 'blur' }] };
   if (isButton.value) {
-    r.buttonCode = [{ required: true, message: '请输入按钮权限码', trigger: 'blur' }];
+    r.buttonCode = [{ required: true, message: $t('page.manageMenu.formButtonCode'), trigger: 'blur' }];
   } else {
-    r.routeName = [{ required: true, message: '请输入路由名称', trigger: 'blur' }];
-    r.routePath = [{ required: true, message: '请输入路由路径', trigger: 'blur' }];
+    r.routeName = [{ required: true, message: $t('page.manageMenu.formRouteName'), trigger: 'blur' }];
+    r.routePath = [{ required: true, message: $t('page.manageMenu.formRoutePath'), trigger: 'blur' }];
   }
   return r;
 });
@@ -138,7 +139,7 @@ const parentOptions = computed<TreeSelectOption[]>(() => {
         };
       });
   const options = build(tree.value);
-  return isButton.value ? options : [{ key: 0, label: '顶级' }, ...options];
+  return isButton.value ? options : [{ key: 0, label: $t('page.manageMenu.root') }, ...options];
 });
 
 /** component 字符串 -> 布局 / 页面 */
@@ -228,7 +229,7 @@ async function handleSubmit() {
     return;
   }
   if (needPage.value && !page.value) {
-    window.$message?.error('请选择页面组件');
+    window.$message?.error($t('page.manageMenu.selectPage'));
     return;
   }
   const payload: MenuEdit = { ...model.value, component: buildComponent() };
@@ -236,7 +237,7 @@ async function handleSubmit() {
   const { error } = editingId.value ? await fetchUpdateMenu(editingId.value, payload) : await fetchCreateMenu(payload);
   submitting.value = false;
   if (!error) {
-    window.$message?.success('保存成功，重新登录后菜单生效');
+    window.$message?.success($t('page.manageMenu.saveSuccess'));
     modalVisible.value = false;
     getData();
   }
@@ -244,41 +245,41 @@ async function handleSubmit() {
 
 // ---------------- columns ----------------
 const columns = computed<DataTableColumns<Menu>>(() => [
-  { key: 'menuName', title: '名称', minWidth: 180 },
+  { key: 'menuName', title: $t('page.manageMenu.name'), minWidth: 180 },
   {
     key: 'menuType',
-    title: '类型',
+    title: $t('page.manageMenu.type'),
     width: 70,
     render: row =>
       h(
         NTag,
         { size: 'small', type: menuTypeTag[row.menuType] },
-        () => menuTypeOptions.find(o => o.value === row.menuType)?.label ?? row.menuType
+        () => menuTypeOptions.value.find(o => o.value === row.menuType)?.label ?? row.menuType
       )
   },
-  { key: 'icon', title: '图标', width: 170, ellipsis: { tooltip: true } },
-  { key: 'routeName', title: '路由名称', width: 130 },
-  { key: 'routePath', title: '路由路径', minWidth: 140, ellipsis: { tooltip: true } },
+  { key: 'icon', title: $t('page.manageMenu.icon'), width: 170, ellipsis: { tooltip: true } },
+  { key: 'routeName', title: $t('page.manageMenu.routeName'), width: 130 },
+  { key: 'routePath', title: $t('page.manageMenu.routePath'), minWidth: 140, ellipsis: { tooltip: true } },
   {
     key: 'component',
-    title: '组件 / 权限码',
+    title: $t('page.manageMenu.componentOrCode'),
     minWidth: 170,
     ellipsis: { tooltip: true },
     render: row => (row.menuType === '3' ? (row.buttonCode ?? '') : (row.component ?? ''))
   },
-  { key: 'orderNum', title: '排序', width: 60 },
+  { key: 'orderNum', title: $t('page.manageMenu.orderNum'), width: 60 },
   {
     key: 'status',
-    title: '状态',
+    title: $t('page.manage.status'),
     width: 70,
     render: row =>
       h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
-        row.status === '1' ? '启用' : '禁用'
+        row.status === '1' ? $t('page.manage.enabled') : $t('page.manage.disabled')
       )
   },
   {
     key: 'operate',
-    title: '操作',
+    title: $t('common.operate'),
     width: 220,
     fixed: 'right',
     render: row => {
@@ -286,13 +287,15 @@ const columns = computed<DataTableColumns<Menu>>(() => [
       if (hasAuth('sys:menu:add') && row.menuType !== '3' && !row.constant) {
         btns.push(
           h(NButton, { size: 'small', onClick: () => openAdd(row) }, () =>
-            row.menuType === '2' ? '新增按钮' : '新增下级'
+            row.menuType === '2' ? $t('page.manageMenu.addButton') : $t('page.manageMenu.addChild')
           )
         );
       }
       if (hasAuth('sys:menu:edit')) {
         btns.push(
-          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () =>
+            $t('common.edit')
+          )
         );
       }
       // 常量路由（login / 403 / 404 / 500 等）不允许删除
@@ -302,8 +305,8 @@ const columns = computed<DataTableColumns<Menu>>(() => [
             NPopconfirm,
             { onPositiveClick: () => handleDelete(row) },
             {
-              default: () => `确认删除「${row.menuName}」及其所有下级？`,
-              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => '删除')
+              default: () => $t('page.manageMenu.deleteConfirm', { name: row.menuName }),
+              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => $t('common.delete'))
             }
           )
         );
@@ -318,11 +321,13 @@ onMounted(getData);
 
 <template>
   <div class="min-h-500px flex-col-stretch gap-12px overflow-hidden lt-sm:overflow-auto">
-    <NCard title="菜单管理" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
+    <NCard :title="$t('page.manageMenu.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
-          <NButton v-if="hasAuth('sys:menu:add')" type="primary" size="small" @click="openAdd()">新增</NButton>
-          <NButton size="small" @click="getData">刷新</NButton>
+          <NButton v-if="hasAuth('sys:menu:add')" type="primary" size="small" @click="openAdd()">
+            {{ $t('common.add') }}
+          </NButton>
+          <NButton size="small" @click="getData">{{ $t('common.refresh') }}</NButton>
         </NSpace>
       </template>
       <NDataTable
@@ -338,90 +343,99 @@ onMounted(getData);
       />
     </NCard>
 
-    <NModal v-model:show="modalVisible" preset="card" :title="editingId ? '编辑菜单' : '新增菜单'" class="w-720px">
+    <NModal
+      v-model:show="modalVisible"
+      preset="card"
+      :title="editingId ? $t('page.manageMenu.editMenu') : $t('page.manageMenu.addMenu')"
+      class="w-720px"
+    >
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="left" :label-width="100">
         <NGrid :cols="2" :x-gap="16">
-          <NFormItemGi label="菜单类型" path="menuType">
+          <NFormItemGi :label="$t('page.manageMenu.menuType')" path="menuType">
             <NRadioGroup v-model:value="model.menuType">
               <NRadio v-for="o in menuTypeOptions" :key="o.value" :value="o.value" :label="o.label" />
             </NRadioGroup>
           </NFormItemGi>
-          <NFormItemGi label="父级" path="parentId">
+          <NFormItemGi :label="$t('page.manageMenu.parent')" path="parentId">
             <NTreeSelect
               v-model:value="model.parentId"
               :options="parentOptions"
               default-expand-all
-              placeholder="选择父级"
+              :placeholder="$t('page.manageMenu.selectParent')"
             />
           </NFormItemGi>
-          <NFormItemGi label="名称" path="menuName">
-            <NInput v-model:value="model.menuName" placeholder="菜单 / 按钮名称" />
+          <NFormItemGi :label="$t('page.manageMenu.name')" path="menuName">
+            <NInput v-model:value="model.menuName" :placeholder="$t('page.manageMenu.namePlaceholder')" />
           </NFormItemGi>
-          <NFormItemGi label="排序" path="orderNum">
+          <NFormItemGi :label="$t('page.manageMenu.orderNum')" path="orderNum">
             <NInputNumber v-model:value="model.orderNum" :min="0" class="w-full" />
           </NFormItemGi>
 
           <template v-if="isButton">
-            <NFormItemGi label="权限码" path="buttonCode" :span="2">
-              <NInput v-model:value="model.buttonCode" placeholder="如 sys:user:add，前端用 hasAuth() 判断" />
+            <NFormItemGi :label="$t('page.manageMenu.buttonCode')" path="buttonCode" :span="2">
+              <NInput v-model:value="model.buttonCode" :placeholder="$t('page.manageMenu.buttonCodePlaceholder')" />
             </NFormItemGi>
           </template>
 
           <template v-else>
-            <NFormItemGi v-if="needLayout" label="布局" path="layout">
+            <NFormItemGi v-if="needLayout" :label="$t('page.manageMenu.layout')" path="layout">
               <NSelect v-model:value="layout" :options="layoutOptions" />
             </NFormItemGi>
-            <NFormItemGi v-if="needPage" label="页面组件" path="page">
+            <NFormItemGi v-if="needPage" :label="$t('page.manageMenu.page')" path="page">
               <NSelect
                 :value="page"
                 :options="pageOptions"
                 filterable
                 clearable
-                placeholder="src/views 下的页面"
+                :placeholder="$t('page.manageMenu.pagePlaceholder')"
                 @update:value="onPageSelect"
               />
             </NFormItemGi>
-            <NFormItemGi label="路由名称" path="routeName">
-              <NInput v-model:value="model.routeName" placeholder="如 manage_user，下级用 _ 连接父级" />
+            <NFormItemGi :label="$t('page.manageMenu.routeName')" path="routeName">
+              <NInput v-model:value="model.routeName" :placeholder="$t('page.manageMenu.routeNamePlaceholder')" />
             </NFormItemGi>
-            <NFormItemGi label="路由路径" path="routePath">
-              <NInput v-model:value="model.routePath" placeholder="如 /manage/user" />
+            <NFormItemGi :label="$t('page.manageMenu.routePath')" path="routePath">
+              <NInput v-model:value="model.routePath" :placeholder="$t('page.manageMenu.routePathPlaceholder')" />
             </NFormItemGi>
-            <NFormItemGi label="国际化 key" path="i18nKey">
-              <NInput v-model:value="model.i18nKey" placeholder="如 route.manage_user" />
+            <NFormItemGi :label="$t('page.manageMenu.i18nKey')" path="i18nKey">
+              <NInput v-model:value="model.i18nKey" :placeholder="$t('page.manageMenu.i18nKeyPlaceholder')" />
             </NFormItemGi>
-            <NFormItemGi label="图标类型" path="iconType">
+            <NFormItemGi :label="$t('page.manageMenu.iconType')" path="iconType">
               <NRadioGroup v-model:value="model.iconType">
                 <NRadio v-for="o in iconTypeOptions" :key="o.value" :value="o.value" :label="o.label" />
               </NRadioGroup>
             </NFormItemGi>
-            <NFormItemGi label="图标" path="icon">
-              <NInput v-model:value="model.icon" placeholder="如 mdi:monitor-dashboard" />
+            <NFormItemGi :label="$t('page.manageMenu.icon')" path="icon">
+              <NInput v-model:value="model.icon" :placeholder="$t('page.manageMenu.iconPlaceholder')" />
             </NFormItemGi>
-            <NFormItemGi label="高亮菜单" path="activeMenu">
-              <NInput v-model:value="model.activeMenu" clearable placeholder="隐藏页面时高亮的菜单路由名称" />
+            <NFormItemGi :label="$t('page.manageMenu.activeMenu')" path="activeMenu">
+              <NInput
+                v-model:value="model.activeMenu"
+                clearable
+                :placeholder="$t('page.manageMenu.activeMenuPlaceholder')"
+              />
             </NFormItemGi>
-            <NFormItemGi label="外链" path="href">
+            <NFormItemGi :label="$t('page.manageMenu.href')" path="href">
               <NInput v-model:value="model.href" placeholder="https://..." />
             </NFormItemGi>
-            <NFormItemGi label="固定标签序号" path="fixedIndexInTab">
+            <NFormItemGi :label="$t('page.manageMenu.fixedIndexInTab')" path="fixedIndexInTab">
               <NInputNumber v-model:value="model.fixedIndexInTab" :min="0" clearable class="w-full" />
             </NFormItemGi>
-            <NFormItemGi label="缓存" path="keepAlive">
+            <NFormItemGi :label="$t('page.manageMenu.keepAlive')" path="keepAlive">
               <NSwitch v-model:value="model.keepAlive" />
             </NFormItemGi>
-            <NFormItemGi label="隐藏菜单" path="hideInMenu">
+            <NFormItemGi :label="$t('page.manageMenu.hideInMenu')" path="hideInMenu">
               <NSwitch v-model:value="model.hideInMenu" />
             </NFormItemGi>
-            <NFormItemGi label="多标签" path="multiTab">
+            <NFormItemGi :label="$t('page.manageMenu.multiTab')" path="multiTab">
               <NSwitch v-model:value="model.multiTab" />
             </NFormItemGi>
-            <NFormItemGi label="常量路由" path="constant">
+            <NFormItemGi :label="$t('page.manageMenu.constant')" path="constant">
               <NSwitch v-model:value="model.constant" />
             </NFormItemGi>
           </template>
 
-          <NFormItemGi label="状态" path="status">
+          <NFormItemGi :label="$t('page.manage.status')" path="status">
             <NRadioGroup v-model:value="model.status">
               <NRadio v-for="s in statusOptions" :key="s.value" :value="s.value" :label="s.label" />
             </NRadioGroup>
@@ -430,8 +444,8 @@ onMounted(getData);
       </NForm>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="modalVisible = false">取消</NButton>
-          <NButton type="primary" :loading="submitting" @click="handleSubmit">保存</NButton>
+          <NButton @click="modalVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" :loading="submitting" @click="handleSubmit">{{ $t('page.manage.save') }}</NButton>
         </NSpace>
       </template>
     </NModal>

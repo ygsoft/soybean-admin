@@ -7,3 +7,5 @@ export * from './dict';
 export * from './config';
 export * from './notify';
 export * from './profile';
+export * from './online';
+export * from './log';

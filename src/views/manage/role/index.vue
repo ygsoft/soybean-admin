@@ -12,6 +12,7 @@ import {
   fetchUpdateRole,
   fetchUpdateRoleMenus
 } from '@/service/api';
+import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 
@@ -24,10 +25,10 @@ const SUPER_ROLE = import.meta.env.VITE_STATIC_SUPER_ROLE || 'R_SUPER';
 const { hasAuth } = useAuth();
 const appStore = useAppStore();
 
-const statusOptions = [
-  { label: '启用', value: '1' },
-  { label: '禁用', value: '2' }
-];
+const statusOptions = computed(() => [
+  { label: $t('page.manage.enabled'), value: '1' },
+  { label: $t('page.manage.disabled'), value: '2' }
+]);
 
 // ---------------- list ----------------
 const search = reactive<Api.SystemManage.RoleSearchParams>({
@@ -46,7 +47,7 @@ const pagination = reactive<PaginationProps>({
   itemCount: 0,
   showSizePicker: true,
   pageSizes: [10, 20, 50],
-  prefix: info => `共 ${info.itemCount ?? 0} 条`
+  prefix: info => $t('datatable.itemCount', { total: info.itemCount ?? 0 })
 });
 const rowKey = (row: Role) => row.id;
 
@@ -88,7 +89,7 @@ async function handleDelete(ids: number[]) {
   if (!ids.length) return;
   const { error } = await fetchDeleteRoles(ids);
   if (!error) {
-    window.$message?.success('删除成功');
+    window.$message?.success($t('common.deleteSuccess'));
     getData();
   }
 }
@@ -104,10 +105,10 @@ function createDefaultModel(): Api.SystemManage.RoleEdit {
 }
 const model = ref<Api.SystemManage.RoleEdit>(createDefaultModel());
 
-const rules: FormRules = {
-  roleName: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
-  roleCode: [{ required: true, message: '请输入角色编码', trigger: 'blur' }]
-};
+const rules = computed<FormRules>(() => ({
+  roleName: [{ required: true, message: $t('page.manageRole.formRoleName'), trigger: 'blur' }],
+  roleCode: [{ required: true, message: $t('page.manageRole.formRoleCode'), trigger: 'blur' }]
+}));
 
 const isEditingSuper = computed(() => editingRole.value?.roleCode === SUPER_ROLE);
 
@@ -140,7 +141,7 @@ async function handleSubmit() {
     : await fetchCreateRole(model.value);
   submitting.value = false;
   if (!error) {
-    window.$message?.success('保存成功');
+    window.$message?.success($t('page.manage.saveSuccess'));
     modalVisible.value = false;
     getData();
   }
@@ -203,7 +204,7 @@ async function handleSavePermission() {
   const { error } = await fetchUpdateRoleMenus(permRole.value.id, menuIds);
   permSaving.value = false;
   if (!error) {
-    window.$message?.success('权限已保存，相关用户重新登录后生效');
+    window.$message?.success($t('page.manageRole.permissionSaved'));
     permVisible.value = false;
   }
 }
@@ -211,22 +212,22 @@ async function handleSavePermission() {
 // ---------------- columns ----------------
 const columns = computed<DataTableColumns<Role>>(() => [
   { type: 'selection', disabled: row => row.roleCode === SUPER_ROLE },
-  { key: 'roleName', title: '角色名称', minWidth: 120 },
-  { key: 'roleCode', title: '角色编码', minWidth: 120 },
-  { key: 'roleDesc', title: '描述', minWidth: 160 },
+  { key: 'roleName', title: $t('page.manageRole.roleName'), minWidth: 120 },
+  { key: 'roleCode', title: $t('page.manageRole.roleCode'), minWidth: 120 },
+  { key: 'roleDesc', title: $t('page.manageRole.roleDesc'), minWidth: 160 },
   {
     key: 'status',
-    title: '状态',
+    title: $t('page.manage.status'),
     width: 80,
     render: row =>
       h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
-        row.status === '1' ? '启用' : '禁用'
+        row.status === '1' ? $t('page.manage.enabled') : $t('page.manage.disabled')
       )
   },
-  { key: 'createTime', title: '创建时间', width: 170 },
+  { key: 'createTime', title: $t('page.manage.createTime'), width: 170 },
   {
     key: 'operate',
-    title: '操作',
+    title: $t('common.operate'),
     width: 230,
     fixed: 'right',
     render: row => {
@@ -234,11 +235,17 @@ const columns = computed<DataTableColumns<Role>>(() => [
       const btns: VNode[] = [];
       if (hasAuth('sys:role:edit')) {
         btns.push(
-          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () =>
+            $t('common.edit')
+          )
         );
       }
       if (hasAuth('sys:role:assignMenu') && !isSuper) {
-        btns.push(h(NButton, { size: 'small', onClick: () => openPermission(row) }, () => '分配权限'));
+        btns.push(
+          h(NButton, { size: 'small', onClick: () => openPermission(row) }, () =>
+            $t('page.manageRole.assignPermission')
+          )
+        );
       }
       if (hasAuth('sys:role:delete') && !isSuper) {
         btns.push(
@@ -246,8 +253,8 @@ const columns = computed<DataTableColumns<Role>>(() => [
             NPopconfirm,
             { onPositiveClick: () => handleDelete([row.id]) },
             {
-              default: () => `确认删除角色「${row.roleName}」？`,
-              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => '删除')
+              default: () => $t('page.manageRole.deleteConfirm', { name: row.roleName }),
+              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => $t('common.delete'))
             }
           )
         );
@@ -271,41 +278,53 @@ onMounted(getData);
         :show-feedback="false"
         class="flex-wrap gap-y-12px"
       >
-        <NFormItem label="角色名称">
-          <NInput v-model:value="search.roleName" clearable placeholder="角色名称" @keyup.enter="handleSearch" />
+        <NFormItem :label="$t('page.manageRole.roleName')">
+          <NInput
+            v-model:value="search.roleName"
+            clearable
+            :placeholder="$t('page.manageRole.roleName')"
+            @keyup.enter="handleSearch"
+          />
         </NFormItem>
-        <NFormItem label="角色编码">
-          <NInput v-model:value="search.roleCode" clearable placeholder="角色编码" @keyup.enter="handleSearch" />
+        <NFormItem :label="$t('page.manageRole.roleCode')">
+          <NInput
+            v-model:value="search.roleCode"
+            clearable
+            :placeholder="$t('page.manageRole.roleCode')"
+            @keyup.enter="handleSearch"
+          />
         </NFormItem>
-        <NFormItem label="状态">
+        <NFormItem :label="$t('page.manage.status')">
           <NSelect
             v-model:value="search.status"
             :options="statusOptions"
             clearable
-            placeholder="全部"
+            :placeholder="$t('page.manage.all')"
             class="w-120px"
           />
         </NFormItem>
         <NFormItem>
           <NSpace>
-            <NButton type="primary" @click="handleSearch">查询</NButton>
-            <NButton @click="handleReset">重置</NButton>
+            <NButton type="primary" @click="handleSearch">{{ $t('common.search') }}</NButton>
+            <NButton @click="handleReset">{{ $t('common.reset') }}</NButton>
           </NSpace>
         </NFormItem>
       </NForm>
     </NCard>
 
-    <NCard title="角色列表" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
+    <NCard :title="$t('page.manageRole.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
-          <NButton v-if="hasAuth('sys:role:add')" type="primary" size="small" @click="openAdd">新增</NButton>
+          <NButton v-if="hasAuth('sys:role:add')" type="primary" size="small" @click="openAdd">
+            {{ $t('common.add') }}
+          </NButton>
           <NPopconfirm v-if="hasAuth('sys:role:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
             <template #trigger>
               <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
-                批量删除{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+                {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
               </NButton>
             </template>
-            确认删除选中的 {{ checkedRowKeys.length }} 个角色？
+            {{ $t('page.manageRole.batchDeleteConfirm', { count: checkedRowKeys.length }) }}
           </NPopconfirm>
         </NSpace>
       </template>
@@ -326,18 +345,32 @@ onMounted(getData);
       />
     </NCard>
 
-    <NModal v-model:show="modalVisible" preset="card" :title="editingRole ? '编辑角色' : '新增角色'" class="w-520px">
+    <NModal
+      v-model:show="modalVisible"
+      preset="card"
+      :title="editingRole ? $t('page.manageRole.editRole') : $t('page.manageRole.addRole')"
+      class="w-520px"
+    >
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="left" :label-width="80">
-        <NFormItem label="角色名称" path="roleName">
-          <NInput v-model:value="model.roleName" placeholder="如：财务" />
+        <NFormItem :label="$t('page.manageRole.roleName')" path="roleName">
+          <NInput v-model:value="model.roleName" :placeholder="$t('page.manageRole.roleNameExample')" />
         </NFormItem>
-        <NFormItem label="角色编码" path="roleCode">
-          <NInput v-model:value="model.roleCode" :disabled="isEditingSuper" placeholder="如：R_FINANCE" />
+        <NFormItem :label="$t('page.manageRole.roleCode')" path="roleCode">
+          <NInput
+            v-model:value="model.roleCode"
+            :disabled="isEditingSuper"
+            :placeholder="$t('page.manageRole.roleCodeExample')"
+          />
         </NFormItem>
-        <NFormItem label="描述" path="roleDesc">
-          <NInput v-model:value="model.roleDesc" type="textarea" :rows="2" placeholder="角色描述" />
+        <NFormItem :label="$t('page.manageRole.roleDesc')" path="roleDesc">
+          <NInput
+            v-model:value="model.roleDesc"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('page.manageRole.roleDescPlaceholder')"
+          />
         </NFormItem>
-        <NFormItem label="状态" path="status">
+        <NFormItem :label="$t('page.manage.status')" path="status">
           <NRadioGroup v-model:value="model.status" :disabled="isEditingSuper">
             <NRadio v-for="s in statusOptions" :key="s.value" :value="s.value" :label="s.label" />
           </NRadioGroup>
@@ -345,13 +378,18 @@ onMounted(getData);
       </NForm>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="modalVisible = false">取消</NButton>
-          <NButton type="primary" :loading="submitting" @click="handleSubmit">保存</NButton>
+          <NButton @click="modalVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" :loading="submitting" @click="handleSubmit">{{ $t('page.manage.save') }}</NButton>
         </NSpace>
       </template>
     </NModal>
 
-    <NModal v-model:show="permVisible" preset="card" :title="`分配权限：${permRole?.roleName ?? ''}`" class="w-520px">
+    <NModal
+      v-model:show="permVisible"
+      preset="card"
+      :title="$t('page.manageRole.assignPermissionTitle', { name: permRole?.roleName ?? '' })"
+      class="w-520px"
+    >
       <NSpin :show="permLoading">
         <NScrollbar class="max-h-60vh">
           <NTree
@@ -368,8 +406,10 @@ onMounted(getData);
       </NSpin>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="permVisible = false">取消</NButton>
-          <NButton type="primary" :loading="permSaving" @click="handleSavePermission">保存</NButton>
+          <NButton @click="permVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" :loading="permSaving" @click="handleSavePermission">
+            {{ $t('page.manage.save') }}
+          </NButton>
         </NSpace>
       </template>
     </NModal>

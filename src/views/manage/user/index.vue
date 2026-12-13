@@ -11,6 +11,7 @@ import {
   fetchResetUserPassword,
   fetchUpdateUser
 } from '@/service/api';
+import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuthStore } from '@/store/modules/auth';
 import { useAuth } from '@/hooks/business/auth';
@@ -30,10 +31,10 @@ function canDelete(row: { id: number }) {
 }
 const appStore = useAppStore();
 
-const statusOptions = [
-  { label: '启用', value: '1' },
-  { label: '禁用', value: '2' }
-];
+const statusOptions = computed(() => [
+  { label: $t('page.manage.enabled'), value: '1' },
+  { label: $t('page.manage.disabled'), value: '2' }
+]);
 
 // ---------------- list ----------------
 const search = reactive<Api.SystemManage.UserSearchParams>({
@@ -53,7 +54,7 @@ const pagination = reactive<PaginationProps>({
   itemCount: 0,
   showSizePicker: true,
   pageSizes: [10, 20, 50],
-  prefix: info => `共 ${info.itemCount ?? 0} 条`
+  prefix: info => $t('datatable.itemCount', { total: info.itemCount ?? 0 })
 });
 const rowKey = (row: User) => row.id;
 
@@ -95,7 +96,7 @@ async function handleDelete(ids: number[]) {
   if (!ids.length) return;
   const { error } = await fetchDeleteUsers(ids);
   if (!error) {
-    window.$message?.success('删除成功');
+    window.$message?.success($t('common.deleteSuccess'));
     getData();
   }
 }
@@ -132,11 +133,11 @@ const model = ref<Api.SystemManage.UserEdit>(createDefaultModel());
 
 const rules = computed<FormRules>(() => {
   const r: FormRules = {
-    userName: [{ required: true, message: '请输入用户名', trigger: 'blur' }]
+    userName: [{ required: true, message: $t('page.manageUser.formUserName'), trigger: 'blur' }]
   };
   if (!editingId.value) {
     // 留空则使用系统参数 sys.user.initPassword
-    r.password = [{ min: 6, message: '密码至少 6 位', trigger: 'blur' }];
+    r.password = [{ min: 6, message: $t('page.manageUser.rulePassword'), trigger: 'blur' }];
   }
   return r;
 });
@@ -173,7 +174,7 @@ async function handleSubmit() {
     : await fetchCreateUser(model.value);
   submitting.value = false;
   if (!error) {
-    window.$message?.success('保存成功');
+    window.$message?.success($t('page.manage.saveSuccess'));
     modalVisible.value = false;
     getData();
   }
@@ -193,12 +194,12 @@ function openResetPwd(row: User) {
 async function handleResetPwd() {
   if (!pwdUser.value) return;
   if (newPassword.value && newPassword.value.length < 6) {
-    window.$message?.error('密码至少 6 位');
+    window.$message?.error($t('page.manageUser.rulePassword'));
     return;
   }
   const { error } = await fetchResetUserPassword(pwdUser.value.id, newPassword.value);
   if (!error) {
-    window.$message?.success('密码已重置，该用户需重新登录');
+    window.$message?.success($t('page.manageUser.resetPwdSuccess'));
     pwdVisible.value = false;
   }
 }
@@ -206,47 +207,51 @@ async function handleResetPwd() {
 // ---------------- columns ----------------
 const columns = computed<DataTableColumns<User>>(() => [
   { type: 'selection', disabled: row => !canDelete(row) },
-  { key: 'userName', title: '用户名', minWidth: 100 },
-  { key: 'nickName', title: '昵称', minWidth: 100 },
+  { key: 'userName', title: $t('page.manageUser.userName'), minWidth: 100 },
+  { key: 'nickName', title: $t('page.manageUser.nickName'), minWidth: 100 },
   {
     key: 'userGender',
-    title: '性别',
+    title: $t('page.manageUser.gender'),
     width: 70,
     render: row => h(DictTag, { dict: 'user_gender', value: row.userGender })
   },
-  { key: 'userPhone', title: '手机号', width: 130 },
-  { key: 'userEmail', title: '邮箱', minWidth: 160 },
+  { key: 'userPhone', title: $t('page.manageUser.phone'), width: 130 },
+  { key: 'userEmail', title: $t('page.manageUser.email'), minWidth: 160 },
   {
     key: 'roleCodes',
-    title: '角色',
+    title: $t('page.manageUser.roles'),
     minWidth: 140,
     render: row =>
       h(NSpace, { size: 4 }, () => row.roleCodes.map(c => h(NTag, { size: 'small', type: 'info' }, () => c)))
   },
   {
     key: 'status',
-    title: '状态',
+    title: $t('page.manage.status'),
     width: 80,
     render: row =>
       h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
-        row.status === '1' ? '启用' : '禁用'
+        row.status === '1' ? $t('page.manage.enabled') : $t('page.manage.disabled')
       )
   },
-  { key: 'createTime', title: '创建时间', width: 170 },
+  { key: 'createTime', title: $t('page.manage.createTime'), width: 170 },
   {
     key: 'operate',
-    title: '操作',
+    title: $t('common.operate'),
     width: 230,
     fixed: 'right',
     render: row => {
       const btns: VNode[] = [];
       if (hasAuth('sys:user:edit')) {
         btns.push(
-          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')
+          h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () =>
+            $t('common.edit')
+          )
         );
       }
       if (hasAuth('sys:user:resetPwd')) {
-        btns.push(h(NButton, { size: 'small', onClick: () => openResetPwd(row) }, () => '重置密码'));
+        btns.push(
+          h(NButton, { size: 'small', onClick: () => openResetPwd(row) }, () => $t('page.manageUser.resetPwd'))
+        );
       }
       if (hasAuth('sys:user:delete') && canDelete(row)) {
         btns.push(
@@ -254,8 +259,8 @@ const columns = computed<DataTableColumns<User>>(() => [
             NPopconfirm,
             { onPositiveClick: () => handleDelete([row.id]) },
             {
-              default: () => `确认删除用户「${row.userName}」？`,
-              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => '删除')
+              default: () => $t('page.manageUser.deleteConfirm', { name: row.userName }),
+              trigger: () => h(NButton, { size: 'small', type: 'error', ghost: true }, () => $t('common.delete'))
             }
           )
         );
@@ -282,44 +287,61 @@ onMounted(() => {
         :show-feedback="false"
         class="flex-wrap gap-y-12px"
       >
-        <NFormItem label="用户名">
-          <NInput v-model:value="search.userName" clearable placeholder="用户名" @keyup.enter="handleSearch" />
+        <NFormItem :label="$t('page.manageUser.userName')">
+          <NInput
+            v-model:value="search.userName"
+            clearable
+            :placeholder="$t('page.manageUser.userName')"
+            @keyup.enter="handleSearch"
+          />
         </NFormItem>
-        <NFormItem label="昵称">
-          <NInput v-model:value="search.nickName" clearable placeholder="昵称" @keyup.enter="handleSearch" />
+        <NFormItem :label="$t('page.manageUser.nickName')">
+          <NInput
+            v-model:value="search.nickName"
+            clearable
+            :placeholder="$t('page.manageUser.nickName')"
+            @keyup.enter="handleSearch"
+          />
         </NFormItem>
-        <NFormItem label="手机号">
-          <NInput v-model:value="search.userPhone" clearable placeholder="手机号" @keyup.enter="handleSearch" />
+        <NFormItem :label="$t('page.manageUser.phone')">
+          <NInput
+            v-model:value="search.userPhone"
+            clearable
+            :placeholder="$t('page.manageUser.phone')"
+            @keyup.enter="handleSearch"
+          />
         </NFormItem>
-        <NFormItem label="状态">
+        <NFormItem :label="$t('page.manage.status')">
           <NSelect
             v-model:value="search.status"
             :options="statusOptions"
             clearable
-            placeholder="全部"
+            :placeholder="$t('page.manage.all')"
             class="w-120px"
           />
         </NFormItem>
         <NFormItem>
           <NSpace>
-            <NButton type="primary" @click="handleSearch">查询</NButton>
-            <NButton @click="handleReset">重置</NButton>
+            <NButton type="primary" @click="handleSearch">{{ $t('common.search') }}</NButton>
+            <NButton @click="handleReset">{{ $t('common.reset') }}</NButton>
           </NSpace>
         </NFormItem>
       </NForm>
     </NCard>
 
-    <NCard title="用户列表" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
+    <NCard :title="$t('page.manageUser.title')" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
       <template #header-extra>
         <NSpace>
-          <NButton v-if="hasAuth('sys:user:add')" type="primary" size="small" @click="openAdd">新增</NButton>
+          <NButton v-if="hasAuth('sys:user:add')" type="primary" size="small" @click="openAdd">
+            {{ $t('common.add') }}
+          </NButton>
           <NPopconfirm v-if="hasAuth('sys:user:delete')" @positive-click="handleDelete(checkedRowKeys as number[])">
             <template #trigger>
               <NButton type="error" ghost size="small" :disabled="!checkedRowKeys.length">
-                批量删除{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
+                {{ $t('common.batchDelete') }}{{ checkedRowKeys.length ? `（${checkedRowKeys.length}）` : '' }}
               </NButton>
             </template>
-            确认删除选中的 {{ checkedRowKeys.length }} 个用户？
+            {{ $t('page.manageUser.batchDeleteConfirm', { count: checkedRowKeys.length }) }}
           </NPopconfirm>
         </NSpace>
       </template>
@@ -340,59 +362,78 @@ onMounted(() => {
       />
     </NCard>
 
-    <NModal v-model:show="modalVisible" preset="card" :title="editingId ? '编辑用户' : '新增用户'" class="w-560px">
+    <NModal
+      v-model:show="modalVisible"
+      preset="card"
+      :title="editingId ? $t('page.manageUser.editUser') : $t('page.manageUser.addUser')"
+      class="w-560px"
+    >
       <NForm ref="formRef" :model="model" :rules="rules" label-placement="left" :label-width="80">
-        <NFormItem label="用户名" path="userName">
-          <NInput v-model:value="model.userName" :disabled="!!editingId" placeholder="登录用户名" />
+        <NFormItem :label="$t('page.manageUser.userName')" path="userName">
+          <NInput
+            v-model:value="model.userName"
+            :disabled="!!editingId"
+            :placeholder="$t('page.manageUser.loginName')"
+          />
         </NFormItem>
-        <NFormItem v-if="!editingId" label="密码" path="password">
+        <NFormItem v-if="!editingId" :label="$t('page.manageUser.password')" path="password">
           <NInput
             v-model:value="model.password"
             type="password"
             show-password-on="click"
-            placeholder="至少 6 位；留空则使用系统参数中的初始密码"
+            :placeholder="$t('page.manageUser.passwordPlaceholder')"
           />
         </NFormItem>
-        <NFormItem label="昵称" path="nickName">
-          <NInput v-model:value="model.nickName" placeholder="昵称" />
+        <NFormItem :label="$t('page.manageUser.nickName')" path="nickName">
+          <NInput v-model:value="model.nickName" :placeholder="$t('page.manageUser.nickName')" />
         </NFormItem>
-        <NFormItem label="性别" path="userGender">
+        <NFormItem :label="$t('page.manageUser.gender')" path="userGender">
           <DictSelect v-model:value="model.userGender" dict="user_gender" mode="radio" />
         </NFormItem>
-        <NFormItem label="手机号" path="userPhone">
-          <NInput v-model:value="model.userPhone" placeholder="手机号" />
+        <NFormItem :label="$t('page.manageUser.phone')" path="userPhone">
+          <NInput v-model:value="model.userPhone" :placeholder="$t('page.manageUser.phone')" />
         </NFormItem>
-        <NFormItem label="邮箱" path="userEmail">
-          <NInput v-model:value="model.userEmail" placeholder="邮箱" />
+        <NFormItem :label="$t('page.manageUser.email')" path="userEmail">
+          <NInput v-model:value="model.userEmail" :placeholder="$t('page.manageUser.email')" />
         </NFormItem>
-        <NFormItem label="状态" path="status">
+        <NFormItem :label="$t('page.manage.status')" path="status">
           <NRadioGroup v-model:value="model.status">
             <NRadio v-for="s in statusOptions" :key="s.value" :value="s.value" :label="s.label" />
           </NRadioGroup>
         </NFormItem>
-        <NFormItem v-if="hasAuth('sys:user:assignRole')" label="角色" path="roleIds">
-          <NSelect v-model:value="model.roleIds" multiple :options="roleOptions" placeholder="选择角色" />
+        <NFormItem v-if="hasAuth('sys:user:assignRole')" :label="$t('page.manageUser.roles')" path="roleIds">
+          <NSelect
+            v-model:value="model.roleIds"
+            multiple
+            :options="roleOptions"
+            :placeholder="$t('page.manageUser.selectRoles')"
+          />
         </NFormItem>
       </NForm>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="modalVisible = false">取消</NButton>
-          <NButton type="primary" :loading="submitting" @click="handleSubmit">保存</NButton>
+          <NButton @click="modalVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" :loading="submitting" @click="handleSubmit">{{ $t('page.manage.save') }}</NButton>
         </NSpace>
       </template>
     </NModal>
 
-    <NModal v-model:show="pwdVisible" preset="card" :title="`重置密码：${pwdUser?.userName ?? ''}`" class="w-420px">
+    <NModal
+      v-model:show="pwdVisible"
+      preset="card"
+      :title="$t('page.manageUser.resetPwdTitle', { name: pwdUser?.userName ?? '' })"
+      class="w-420px"
+    >
       <NInput
         v-model:value="newPassword"
         type="password"
         show-password-on="click"
-        placeholder="新密码，至少 6 位；留空则重置为初始密码"
+        :placeholder="$t('page.manageUser.newPasswordPlaceholder')"
       />
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="pwdVisible = false">取消</NButton>
-          <NButton type="primary" @click="handleResetPwd">确定</NButton>
+          <NButton @click="pwdVisible = false">{{ $t('common.cancel') }}</NButton>
+          <NButton type="primary" @click="handleResetPwd">{{ $t('common.confirm') }}</NButton>
         </NSpace>
       </template>
     </NModal>

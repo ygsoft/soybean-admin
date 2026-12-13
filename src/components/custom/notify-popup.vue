@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { fetchGetPopup, fetchReadMessage, fetchReadNotice } from '@/service/api';
+import { addDismissedPopup, loadPendingPopups, popupKey } from '@/utils/notify-popup';
+import { fetchReadMessage, fetchReadNotice } from '@/service/api';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
 import { useNotifyStore } from '@/store/modules/notify';
@@ -19,8 +20,6 @@ type PopupItem =
   | { key: string; kind: 'notice'; data: Api.Notify.MyNotice }
   | { key: string; kind: 'message'; data: Api.Notify.MyMessage };
 
-const STORAGE_KEY = 'notify-popup-dismissed';
-
 const router = useRouter();
 const authStore = useAuthStore();
 const notifyStore = useNotifyStore();
@@ -34,33 +33,19 @@ const submitting = ref(false);
 const current = computed(() => queue.value[0] ?? null);
 const remaining = computed(() => Math.max(queue.value.length - 1, 0));
 
-function getDismissed(): string[] {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function addDismissed(key: string) {
-  const list = getDismissed();
-  if (!list.includes(key)) sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...list, key]));
-}
-
 async function load() {
   if (loading || !authStore.isLogin) return;
   loading = true;
-  const { data, error } = await fetchGetPopup();
-  loading = false;
-  if (error || !data) return;
   const uid = authStore.userInfo.userId;
-  const dismissed = new Set(getDismissed());
+  const data = await loadPendingPopups(uid);
+  loading = false;
+  if (!data) return;
   const items: PopupItem[] = [
-    ...data.notices.map(n => ({ key: `n:${uid}:${n.id}`, kind: 'notice' as const, data: n })),
-    ...data.messages.map(m => ({ key: `m:${uid}:${m.id}`, kind: 'message' as const, data: m }))
+    ...data.notices.map(n => ({ key: popupKey('notice', uid, n.id), kind: 'notice' as const, data: n })),
+    ...data.messages.map(m => ({ key: popupKey('message', uid, m.id), kind: 'message' as const, data: m }))
   ];
   items.forEach(item => {
-    if (!known.has(item.key) && !dismissed.has(item.key)) {
+    if (!known.has(item.key)) {
       known.add(item.key);
       queue.value.push(item);
     }
@@ -92,7 +77,7 @@ async function view() {
 function dismiss() {
   const item = current.value;
   if (!item) return;
-  addDismissed(item.key);
+  addDismissedPopup(item.key);
   next();
 }
 

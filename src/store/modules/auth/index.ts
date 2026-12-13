@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { defineStore } from 'pinia';
 import { useLoading } from '@sa/hooks';
+import { loadPendingPopups } from '@/utils/notify-popup';
 import { localStg } from '@/utils/storage';
 import { fetchGetUserInfo, fetchLogin, fetchLogout } from '@/service/api';
 import { $t } from '@/locales';
@@ -115,11 +116,16 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
         }
         await redirectFromLogin(needRedirect);
 
-        window.$notification?.success({
-          title: $t('page.login.common.loginSuccess'),
-          content: $t('page.login.common.welcomeBack', { userName: userInfo.userName }),
-          duration: 4500
-        });
+        // 有登录弹窗要显示时，不再弹右上角的欢迎提示，避免两者同时出现
+        const pending = await loadPendingPopups(userInfo.userId);
+        const hasPopup = Boolean(pending && pending.notices.length + pending.messages.length > 0);
+
+        if (!hasPopup)
+          window.$notification?.success({
+            title: $t('page.login.common.loginSuccess'),
+            content: $t('page.login.common.welcomeBack', { userName: userInfo.userName }),
+            duration: 4500
+          });
       }
     } else {
       resetStore();

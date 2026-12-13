@@ -11,6 +11,7 @@ import {
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
 import { useNotifyStore } from '@/store/modules/notify';
+import NotifyPopup from '@/components/custom/notify-popup.vue';
 
 defineOptions({ name: 'NotifyBell' });
 
@@ -158,6 +159,8 @@ onBeforeUnmount(() => notifyStore.stop());
     </div>
   </NPopover>
   <NoticeDetail v-model:show="detailShow" :notice-id="detailId" />
+  <!-- 登录后 / 收到推送时，逐条弹出未读的弹窗公告和安全消息 -->
+  <NotifyPopup />
 </template>
 
 <style scoped></style>

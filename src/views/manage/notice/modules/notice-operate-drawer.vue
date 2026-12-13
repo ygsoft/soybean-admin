@@ -62,7 +62,8 @@ function createDefaultModel(): Api.Notify.NoticeEdit {
     noticeScope: 'all',
     roleIds: [],
     expireTime: null,
-    top: false
+    top: false,
+    popup: false
   };
 }
 
@@ -108,7 +109,8 @@ async function handleInit() {
         noticeScope: data.noticeScope,
         roleIds: data.roleIds ?? [],
         expireTime: data.expireTime,
-        top: data.top
+        top: data.top,
+        popup: Boolean(data.popup)
       };
     }
   }
@@ -176,6 +178,12 @@ watch(visible, () => {
             </NFormItemGi>
             <NFormItemGi span="24 m:8" :label="$t('page.notice.top')" path="top">
               <NSwitch v-model:value="model.top" />
+            </NFormItemGi>
+            <NFormItemGi span="24 m:16" :label="$t('page.notice.popupLabel')" path="popup">
+              <NSpace align="center" :size="12">
+                <NSwitch v-model:value="model.popup" />
+                <span class="text-12px text-#999">{{ $t('page.notice.popupTip') }}</span>
+              </NSpace>
             </NFormItemGi>
             <NFormItemGi span="24 m:8" :label="$t('page.notice.scope')" path="noticeScope">
               <NRadioGroup v-model:value="model.noticeScope">

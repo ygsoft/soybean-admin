@@ -508,7 +508,10 @@
       "nickName": "Nickname",
       "readTime": "Read At",
       "editorPlaceholder": "Enter content; each image up to 500KB",
-      "imageTooLarge": "Image must be under 500KB: {name}"
+      "imageTooLarge": "Image must be under 500KB: {name}",
+      "popup": "Popup",
+      "popupLabel": "Popup on Login",
+      "popupTip": "Unread users will see it in a popup after login (or immediately if online) until they acknowledge it"
     },
     "notify": {
       "title": "Notifications",
@@ -533,7 +536,9 @@
       "view": "View",
       "status": "Status",
       "batchDeleteConfirm": "Delete the {count} selected messages?",
-      "readAllSuccess": "All marked as read"
+      "readAllSuccess": "All marked as read",
+      "popupConfirm": "Got it",
+      "popupRemaining": "{count} more"
     }
   },
   "form": {

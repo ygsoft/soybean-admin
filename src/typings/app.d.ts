@@ -596,6 +596,9 @@ declare namespace App {
           readTime: string;
           editorPlaceholder: string;
           imageTooLarge: string;
+          popup: string;
+          popupLabel: string;
+          popupTip: string;
         };
         notify: {
           title: string;
@@ -621,6 +624,8 @@ declare namespace App {
           status: string;
           batchDeleteConfirm: string;
           readAllSuccess: string;
+          popupConfirm: string;
+          popupRemaining: string;
         };
         config: {
           title: string;

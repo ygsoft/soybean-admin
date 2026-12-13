@@ -47,6 +47,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         render: row =>
           h(NSpace, { size: 6, align: 'center', wrap: false }, () => [
             row.top ? h(NTag, { size: 'tiny', type: 'error' }, () => $t('page.notice.top')) : null,
+            row.popup ? h(NTag, { size: 'tiny', type: 'warning' }, () => $t('page.notice.popup')) : null,
             h('span', {}, row.title)
           ])
       },

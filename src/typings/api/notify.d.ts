@@ -26,6 +26,7 @@ declare namespace Api {
       publishTime: string | null;
       expireTime: string | null;
       top: boolean;
+      popup: boolean;
       readCount?: number;
       targetCount?: number;
       createBy: string;
@@ -52,6 +53,7 @@ declare namespace Api {
       /** yyyy-MM-dd HH:mm:ss */
       expireTime: string | null;
       top: boolean;
+      popup: boolean;
     };
 
     type Reader = { userId: number; userName: string; nickName: string | null; readTime: string };
@@ -89,5 +91,8 @@ declare namespace Api {
     type MyMessageSearchParams = Common.CommonSearchParams & { read: boolean | null; category: string | null };
 
     type MyMessageList = Common.PaginatingQueryRecord<MyMessage>;
+
+    /** login popup: unread popup notices (with content) + unread security messages */
+    type Popup = { notices: MyNotice[]; messages: MyMessage[] };
   }
 }

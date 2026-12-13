@@ -508,7 +508,10 @@
       "nickName": "昵称",
       "readTime": "阅读时间",
       "editorPlaceholder": "请输入正文，图片单张不超过 500KB",
-      "imageTooLarge": "图片不能超过 500KB：{name}"
+      "imageTooLarge": "图片不能超过 500KB：{name}",
+      "popup": "弹窗",
+      "popupLabel": "登录弹窗提醒",
+      "popupTip": "开启后，未读的用户登录时（或在线时）会弹窗显示，点\"我知道了\"后不再弹"
     },
     "notify": {
       "title": "消息通知",
@@ -533,7 +536,9 @@
       "view": "查看",
       "status": "状态",
       "batchDeleteConfirm": "确认删除选中的 {count} 条消息？",
-      "readAllSuccess": "已全部标为已读"
+      "readAllSuccess": "已全部标为已读",
+      "popupConfirm": "我知道了",
+      "popupRemaining": "还有 {count} 条"
     }
   },
   "form": {

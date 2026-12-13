@@ -17,6 +17,16 @@ export function fetchGetMyNotice(id: number) {
   return request<Api.Notify.MyNotice>({ url: `/notify/notices/${id}` });
 }
 
+/** login popup items */
+export function fetchGetPopup() {
+  return request<Api.Notify.Popup>({ url: '/notify/popup' });
+}
+
+/** mark a notice as read without loading its content */
+export function fetchReadNotice(id: number) {
+  return request({ url: `/notify/notices/${id}/read`, method: 'put' });
+}
+
 export function fetchReadAllNotices() {
   return request({ url: '/notify/notices/read-all', method: 'put' });
 }

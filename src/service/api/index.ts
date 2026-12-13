@@ -5,3 +5,4 @@ export * from './demo';
 export * from './job';
 export * from './dict';
 export * from './config';
+export * from './notify';

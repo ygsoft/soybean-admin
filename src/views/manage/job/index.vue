@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, onMounted, reactive, ref } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NSwitch, NTag, NTooltip } from 'naive-ui';
 import {
   fetchDeleteJobs,
@@ -106,7 +107,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         width: 300,
         fixed: 'right',
         render: row => {
-          const btns = [];
+          const btns: VNode[] = [];
           if (hasAuth('sys:job:edit')) {
             btns.push(
               h(NButton, { type: 'primary', ghost: true, size: 'small', onClick: () => handleEdit(row.id) }, () =>

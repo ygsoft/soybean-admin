@@ -9,6 +9,8 @@ overrides:
   typescript: 'catalog:'
 allowBuilds:
   '@parcel/watcher': false
+  # es5-ext 的安装脚本只是在控制台打印一段文字，不需要运行
+  es5-ext: false
   esbuild: false
   simple-git-hooks: false
   vue-demi: false

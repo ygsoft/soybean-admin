@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { fetchCreateMenu, fetchDeleteMenu, fetchGetMenuTree, fetchUpdateMenu } from '@/service/api';
@@ -267,7 +268,7 @@ const columns = computed<DataTableColumns<Menu>>(() => [
     width: 220,
     fixed: 'right',
     render: row => {
-      const btns = [];
+      const btns: VNode[] = [];
       if (hasAuth('sys:menu:add') && row.menuType !== '3' && !row.constant) {
         btns.push(
           h(NButton, { size: 'small', onClick: () => openAdd(row) }, () =>

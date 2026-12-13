@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, reactive, ref, watch } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { FormInst, FormRules } from 'naive-ui';
 import { fetchCreateDictData, fetchDeleteDictData, fetchGetDictDataPage, fetchUpdateDictData } from '@/service/api';
@@ -95,7 +96,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         width: 140,
         fixed: 'right',
         render: row => {
-          const btns = [];
+          const btns: VNode[] = [];
           if (hasAuth('sys:dict:edit')) {
             btns.push(
               h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => handleEdit(row.id) }, () =>

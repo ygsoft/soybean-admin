@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { storeToRefs } from 'pinia';
 import { $t } from '@/locales';
 import { useThemeStore } from '@/store/modules/theme';
 import SettingItem from '../../../components/setting-item.vue';
@@ -8,6 +10,15 @@ defineOptions({
 });
 
 const themeStore = useThemeStore();
+
+// 用 storeToRefs 取出来再在模板里用：新版 tsgo 类型检查在模板里直接访问 themeStore.xxx 时会推断错类型
+const { recommendColor, isInfoFollowPrimary, themeColors } = storeToRefs(themeStore);
+
+const colorKeys = computed(() => Object.keys(themeColors.value) as App.Theme.ThemeColorKey[]);
+
+function colorLabel(key: App.Theme.ThemeColorKey) {
+  return $t(`theme.appearance.themeColor.${key}` as App.I18n.I18nKey);
+}
 
 function handleUpdateColor(color: string, key: App.Theme.ThemeColorKey) {
   themeStore.updateThemeColors(key, color);
@@ -55,23 +66,19 @@ const swatches: string[] = [
           </p>
         </IconTooltip>
       </template>
-      <NSwitch v-model:value="themeStore.recommendColor" />
+      <NSwitch v-model:value="recommendColor" />
     </SettingItem>
 
-    <SettingItem
-      v-for="(_, key) in themeStore.themeColors"
-      :key="key"
-      :label="$t(`theme.appearance.themeColor.${key}`)"
-    >
+    <SettingItem v-for="key in colorKeys" :key="key" :label="colorLabel(key)">
       <template v-if="key === 'info'" #suffix>
-        <NCheckbox v-model:checked="themeStore.isInfoFollowPrimary">
+        <NCheckbox v-model:checked="isInfoFollowPrimary">
           {{ $t('theme.appearance.themeColor.followPrimary') }}
         </NCheckbox>
       </template>
       <div class="w-90px">
         <NColorPicker
-          :value="themeStore.themeColors[key]"
-          :disabled="key === 'info' && themeStore.isInfoFollowPrimary"
+          :value="themeColors[key]"
+          :disabled="key === 'info' && isInfoFollowPrimary"
           :show-alpha="false"
           :swatches="swatches"
           @update:value="handleUpdateColor($event, key)"

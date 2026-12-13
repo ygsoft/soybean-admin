@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { h, reactive, ref } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace } from 'naive-ui';
 import { exportProducts, fetchDeleteProducts, fetchGetProductPage } from '@/service/api';
 import { $t } from '@/locales';
@@ -81,7 +82,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         width: 140,
         fixed: 'right',
         render: row => {
-          const btns = [];
+          const btns: VNode[] = [];
           if (hasAuth('demo:product:edit')) {
             btns.push(
               h(NButton, { type: 'primary', ghost: true, size: 'small', onClick: () => handleEdit(row.id) }, () =>

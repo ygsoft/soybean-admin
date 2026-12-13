@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, reactive, ref, watch } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { FormInst, FormRules } from 'naive-ui';
 import {
@@ -60,7 +61,7 @@ const { columns, data, getData, getDataByPage, loading, mobilePagination } = use
       align: 'center',
       width: 130,
       render: row => {
-        const btns = [];
+        const btns: VNode[] = [];
         if (hasAuth('sys:dict:edit')) {
           btns.push(
             h(

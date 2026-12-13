@@ -164,11 +164,19 @@ export function useNaivePaginatedTable<ResponseData, ApiData>(
     scope.stop();
   });
 
+  // calculate the total width of the table this is used for horizontal scrolling
+  const scrollX = computed(() => {
+    return result.columns.value.reduce((acc, column) => {
+      return acc + Number(column.width ?? column.minWidth ?? 120);
+    }, 0);
+  });
+
   return {
     ...result,
     getDataByPage,
     pagination,
-    mobilePagination
+    mobilePagination,
+    scrollX
   };
 }
 

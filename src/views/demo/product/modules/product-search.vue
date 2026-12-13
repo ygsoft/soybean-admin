@@ -17,7 +17,7 @@ const model = defineModel<Api.Demo.ProductSearchParams>('model', { required: tru
 const createTimeRange = computed<[string, string] | null>({
   get: () =>
     model.value.createTimeStart && model.value.createTimeEnd
-      ? [model.value.createTimeStart, model.value.createTimeEnd]
+      ? ([model.value.createTimeStart, model.value.createTimeEnd] as [string, string])
       : null,
   set: val => {
     model.value.createTimeStart = val?.[0] ?? null;

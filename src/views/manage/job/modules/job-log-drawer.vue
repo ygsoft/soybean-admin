@@ -30,7 +30,10 @@ function getInitParams(): Api.Job.JobLogSearchParams {
 const searchParams = reactive(getInitParams());
 
 const dateRange = computed<[string, string] | null>({
-  get: () => (searchParams.startDate && searchParams.endDate ? [searchParams.startDate, searchParams.endDate] : null),
+  get: () =>
+    searchParams.startDate && searchParams.endDate
+      ? ([searchParams.startDate, searchParams.endDate] as [string, string])
+      : null,
   set: val => {
     searchParams.startDate = val?.[0] ?? null;
     searchParams.endDate = val?.[1] ?? null;

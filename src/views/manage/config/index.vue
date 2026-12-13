@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { h, reactive } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import { fetchDeleteConfigs, fetchGetConfigPage, fetchRefreshConfigCache } from '@/service/api';
 import { $t } from '@/locales';
@@ -83,7 +84,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         width: 140,
         fixed: 'right',
         render: row => {
-          const btns = [];
+          const btns: VNode[] = [];
           if (hasAuth('sys:config:edit')) {
             btns.push(
               h(NButton, { type: 'primary', ghost: true, size: 'small', onClick: () => handleEdit(row.id) }, () =>

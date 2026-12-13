@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, onMounted, reactive, ref } from 'vue';
+import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps } from 'naive-ui';
 import {
@@ -230,7 +231,7 @@ const columns = computed<DataTableColumns<User>>(() => [
     width: 230,
     fixed: 'right',
     render: row => {
-      const btns = [];
+      const btns: VNode[] = [];
       if (hasAuth('sys:user:edit')) {
         btns.push(
           h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () => '编辑')

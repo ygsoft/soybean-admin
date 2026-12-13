@@ -105,6 +105,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'manage_job',
+        path: '/manage/job',
+        component: 'view.manage_job',
+        meta: {
+          title: 'manage_job',
+          i18nKey: 'route.manage_job'
+        }
+      },
+      {
         name: 'manage_menu',
         path: '/manage/menu',
         component: 'view.manage_menu',

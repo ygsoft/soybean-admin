@@ -17,6 +17,18 @@ const model = defineModel<Api.Demo.ProductSearchParams>('model', { required: tru
 const categoryOptions = computed(() => toTranslatedOptions(productCategoryRecord));
 const statusOptions = computed(() => toTranslatedOptions(productStatusRecord));
 
+/** 日期区间选择器 <-> createTimeStart / createTimeEnd */
+const createTimeRange = computed<[string, string] | null>({
+  get: () =>
+    model.value.createTimeStart && model.value.createTimeEnd
+      ? [model.value.createTimeStart, model.value.createTimeEnd]
+      : null,
+  set: val => {
+    model.value.createTimeStart = val?.[0] ?? null;
+    model.value.createTimeEnd = val?.[1] ?? null;
+  }
+});
+
 function reset() {
   emit('reset');
 }
@@ -76,6 +88,25 @@ function search() {
               class="flex-1"
             />
           </div>
+        </NFormItemGi>
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.createTimeRange')" class="pr-24px">
+          <NDatePicker
+            v-model:formatted-value="createTimeRange"
+            type="daterange"
+            value-format="yyyy-MM-dd"
+            clearable
+            :start-placeholder="$t('page.demo.product.startDate')"
+            :end-placeholder="$t('page.demo.product.endDate')"
+            class="w-full"
+          />
+        </NFormItemGi>
+        <NFormItemGi span="24 s:12 m:8" :label="$t('page.demo.product.remark')" path="remark" class="pr-24px">
+          <NInput
+            v-model:value="model.remark"
+            clearable
+            :placeholder="$t('page.demo.product.formRemark')"
+            @keyup.enter="search"
+          />
         </NFormItemGi>
         <!-- 按钮单独一行、居中显示，搜索在前 -->
         <NFormItemGi span="24" :show-label="false" :show-feedback="false">

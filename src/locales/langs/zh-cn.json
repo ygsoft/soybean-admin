@@ -338,7 +338,10 @@
         "ruleNameMax": "商品名称不能超过 100 个字符",
         "ruleRemarkMax": "备注不能超过 500 个字符",
         "selectFirst": "请先勾选要删除的商品",
-        "batchDeleteConfirm": "确认删除选中的 {count} 个商品？"
+        "batchDeleteConfirm": "确认删除选中的 {count} 个商品？",
+        "createTimeRange": "创建日期",
+        "startDate": "开始日期",
+        "endDate": "结束日期"
       }
     }
   },

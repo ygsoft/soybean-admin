@@ -587,6 +587,9 @@ declare namespace App {
             ruleRemarkMax: string;
             selectFirst: string;
             batchDeleteConfirm: string;
+            createTimeRange: string;
+            startDate: string;
+            endDate: string;
           };
         };
       };

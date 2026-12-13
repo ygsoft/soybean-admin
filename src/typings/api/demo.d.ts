@@ -31,6 +31,11 @@ declare namespace Api {
       status: ProductStatus | null;
       minPrice: number | null;
       maxPrice: number | null;
+      remark: string | null;
+      /** yyyy-MM-dd */
+      createTimeStart: string | null;
+      /** yyyy-MM-dd */
+      createTimeEnd: string | null;
     };
 
     type ProductList = Common.PaginatingQueryRecord<Product>;

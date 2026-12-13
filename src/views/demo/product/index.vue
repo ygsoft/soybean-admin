@@ -23,7 +23,10 @@ function getInitSearchParams(): Api.Demo.ProductSearchParams {
     category: null,
     status: null,
     minPrice: null,
-    maxPrice: null
+    maxPrice: null,
+    remark: null,
+    createTimeStart: null,
+    createTimeEnd: null
   };
 }
 

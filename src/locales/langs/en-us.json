@@ -338,7 +338,10 @@
         "ruleNameMax": "Product name cannot exceed 100 characters",
         "ruleRemarkMax": "Remark cannot exceed 500 characters",
         "selectFirst": "Please select products first",
-        "batchDeleteConfirm": "Delete the {count} selected products?"
+        "batchDeleteConfirm": "Delete the {count} selected products?",
+        "createTimeRange": "Create Date",
+        "startDate": "Start Date",
+        "endDate": "End Date"
       }
     }
   },

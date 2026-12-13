@@ -26,6 +26,7 @@ declare module "@elegant-router/types" {
     "iframe-page": "/iframe-page/:url";
     "login": "/login/:module(pwd-login|code-login|register|reset-pwd|bind-wechat)?";
     "manage": "/manage";
+    "manage_config": "/manage/config";
     "manage_dict": "/manage/dict";
     "manage_job": "/manage/job";
     "manage_menu": "/manage/menu";
@@ -93,6 +94,7 @@ declare module "@elegant-router/types" {
     | "login"
     | "demo_product"
     | "home"
+    | "manage_config"
     | "manage_dict"
     | "manage_job"
     | "manage_menu"

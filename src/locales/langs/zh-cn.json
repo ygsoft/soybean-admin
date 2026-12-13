@@ -232,7 +232,8 @@
     "demo": "示例",
     "demo_product": "商品管理",
     "manage_job": "定时任务",
-    "manage_dict": "字典管理"
+    "manage_dict": "字典管理",
+    "manage_config": "系统参数"
   },
   "page": {
     "login": {
@@ -434,6 +435,36 @@
       "formDictValue": "存入数据库的值，如 1",
       "formLabelZh": "请输入中文文字",
       "formLabelEn": "留空时显示中文"
+    },
+    "config": {
+      "title": "系统参数",
+      "configName": "参数名称",
+      "configKey": "参数键",
+      "configValue": "参数值",
+      "valueType": "值类型",
+      "flags": "标记",
+      "remark": "备注",
+      "updateTime": "更新时间",
+      "builtin": "内置",
+      "custom": "自定义",
+      "sensitive": "敏感",
+      "public": "公开",
+      "true": "是",
+      "false": "否",
+      "keyword": "关键字",
+      "keywordPlaceholder": "参数键或名称",
+      "addConfig": "新增参数",
+      "editConfig": "编辑参数",
+      "batchDeleteConfirm": "确认删除选中的 {count} 个参数？",
+      "refreshCache": "刷新缓存",
+      "refreshCacheSuccess": "参数缓存已刷新",
+      "formConfigKey": "如 sys.user.initPassword",
+      "ruleConfigKey": "只能用字母、数字、点、下划线和中划线，并以字母开头",
+      "formConfigName": "请输入参数名称",
+      "ruleJson": "不是合法的 JSON",
+      "keepSecret": "留空表示不修改",
+      "sensitiveTip": "列表和接口返回中隐藏值，也不能设为公开",
+      "publicTip": "公开后前端无需登录即可读取，不要公开任何不想让别人看到的值"
     }
   },
   "form": {

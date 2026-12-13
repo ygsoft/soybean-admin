@@ -232,7 +232,8 @@
     "demo": "Demo",
     "demo_product": "Product Manage",
     "manage_job": "Scheduled Jobs",
-    "manage_dict": "Dict Manage"
+    "manage_dict": "Dict Manage",
+    "manage_config": "System Params"
   },
   "page": {
     "login": {
@@ -434,6 +435,36 @@
       "formDictValue": "Value stored in database, e.g. 1",
       "formLabelZh": "Please enter Chinese label",
       "formLabelEn": "Empty to show Chinese label"
+    },
+    "config": {
+      "title": "System Params",
+      "configName": "Name",
+      "configKey": "Key",
+      "configValue": "Value",
+      "valueType": "Type",
+      "flags": "Flags",
+      "remark": "Remark",
+      "updateTime": "Updated",
+      "builtin": "Built-in",
+      "custom": "Custom",
+      "sensitive": "Sensitive",
+      "public": "Public",
+      "true": "Yes",
+      "false": "No",
+      "keyword": "Keyword",
+      "keywordPlaceholder": "Key or name",
+      "addConfig": "Add Param",
+      "editConfig": "Edit Param",
+      "batchDeleteConfirm": "Delete the {count} selected params?",
+      "refreshCache": "Refresh Cache",
+      "refreshCacheSuccess": "Param cache refreshed",
+      "formConfigKey": "e.g. sys.user.initPassword",
+      "ruleConfigKey": "Letters, digits, dot, underscore and hyphen only, starting with a letter",
+      "formConfigName": "Please enter name",
+      "ruleJson": "Invalid JSON",
+      "keepSecret": "Leave empty to keep unchanged",
+      "sensitiveTip": "Value is hidden in lists and responses, and cannot be public",
+      "publicTip": "Public params can be read without login; never make anything secret public"
     }
   },
   "form": {

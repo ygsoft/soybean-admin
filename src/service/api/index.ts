@@ -4,3 +4,4 @@ export * from './system-manage';
 export * from './demo';
 export * from './job';
 export * from './dict';
+export * from './config';

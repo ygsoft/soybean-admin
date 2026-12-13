@@ -126,7 +126,8 @@ const rules = computed<FormRules>(() => {
     userName: [{ required: true, message: '请输入用户名', trigger: 'blur' }]
   };
   if (!editingId.value) {
-    r.password = [{ required: true, min: 6, message: '密码至少 6 位', trigger: 'blur' }];
+    // 留空则使用系统参数 sys.user.initPassword
+    r.password = [{ min: 6, message: '密码至少 6 位', trigger: 'blur' }];
   }
   return r;
 });
@@ -182,7 +183,7 @@ function openResetPwd(row: User) {
 
 async function handleResetPwd() {
   if (!pwdUser.value) return;
-  if (newPassword.value.length < 6) {
+  if (newPassword.value && newPassword.value.length < 6) {
     window.$message?.error('密码至少 6 位');
     return;
   }
@@ -336,7 +337,12 @@ onMounted(() => {
           <NInput v-model:value="model.userName" :disabled="!!editingId" placeholder="登录用户名" />
         </NFormItem>
         <NFormItem v-if="!editingId" label="密码" path="password">
-          <NInput v-model:value="model.password" type="password" show-password-on="click" placeholder="至少 6 位" />
+          <NInput
+            v-model:value="model.password"
+            type="password"
+            show-password-on="click"
+            placeholder="至少 6 位；留空则使用系统参数中的初始密码"
+          />
         </NFormItem>
         <NFormItem label="昵称" path="nickName">
           <NInput v-model:value="model.nickName" placeholder="昵称" />
@@ -368,7 +374,12 @@ onMounted(() => {
     </NModal>
 
     <NModal v-model:show="pwdVisible" preset="card" :title="`重置密码：${pwdUser?.userName ?? ''}`" class="w-420px">
-      <NInput v-model:value="newPassword" type="password" show-password-on="click" placeholder="新密码，至少 6 位" />
+      <NInput
+        v-model:value="newPassword"
+        type="password"
+        show-password-on="click"
+        placeholder="新密码，至少 6 位；留空则重置为初始密码"
+      />
       <template #footer>
         <NSpace justify="end">
           <NButton @click="pwdVisible = false">取消</NButton>

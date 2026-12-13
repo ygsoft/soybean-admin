@@ -555,6 +555,36 @@ declare namespace App {
           };
           creativity: string;
         };
+        config: {
+          title: string;
+          configName: string;
+          configKey: string;
+          configValue: string;
+          valueType: string;
+          flags: string;
+          remark: string;
+          updateTime: string;
+          builtin: string;
+          custom: string;
+          sensitive: string;
+          public: string;
+          true: string;
+          false: string;
+          keyword: string;
+          keywordPlaceholder: string;
+          addConfig: string;
+          editConfig: string;
+          batchDeleteConfirm: string;
+          refreshCache: string;
+          refreshCacheSuccess: string;
+          formConfigKey: string;
+          ruleConfigKey: string;
+          formConfigName: string;
+          ruleJson: string;
+          keepSecret: string;
+          sensitiveTip: string;
+          publicTip: string;
+        };
         dict: {
           typeTitle: string;
           dataTitle: string;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { fetchGetCaptcha } from '@/service/api';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
 import { useFormRules, useNaiveForm } from '@/hooks/common/form';
@@ -33,10 +34,36 @@ const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
   };
 });
 
+// ---------------- 图形验证码（系统参数 sys.login.captchaEnabled 控制） ----------------
+const captcha = ref<Api.Auth.Captcha>({ enabled: false, captchaId: null, image: null });
+const captchaCode = ref('');
+
+async function refreshCaptcha() {
+  captchaCode.value = '';
+  const { data, error } = await fetchGetCaptcha();
+  if (!error) captcha.value = data;
+}
+
+function captchaInput(): Api.Auth.CaptchaInput | undefined {
+  return captcha.value.enabled ? { captchaId: captcha.value.captchaId, captchaCode: captchaCode.value } : undefined;
+}
+
+async function doLogin(userName: string, password: string) {
+  if (captcha.value.enabled && !captchaCode.value.trim()) {
+    window.$message?.warning($t('page.login.pwdLogin.captchaPlaceholder'));
+    return;
+  }
+  const ok = await authStore.login(userName, password, true, captchaInput());
+  // 验证码只能用一次，失败后换一张
+  if (!ok && captcha.value.enabled) refreshCaptcha();
+}
+
 async function handleSubmit() {
   await validate();
-  await authStore.login(model.userName, model.password);
+  await doLogin(model.userName, model.password);
 }
+
+onMounted(refreshCaptcha);
 
 type AccountKey = 'super' | 'admin' | 'user';
 
@@ -69,7 +96,7 @@ const accounts = computed<Account[]>(() => [
 ]);
 
 async function handleAccountLogin(account: Account) {
-  await authStore.login(account.userName, account.password);
+  await doLogin(account.userName, account.password);
 }
 </script>
 
@@ -85,6 +112,23 @@ async function handleAccountLogin(account: Account) {
         show-password-on="click"
         :placeholder="$t('page.login.common.passwordPlaceholder')"
       />
+    </NFormItem>
+    <NFormItem v-if="captcha.enabled">
+      <div class="w-full flex gap-12px">
+        <NInput
+          v-model:value="captchaCode"
+          maxlength="6"
+          class="flex-1"
+          :placeholder="$t('page.login.pwdLogin.captchaPlaceholder')"
+        />
+        <img
+          v-if="captcha.image"
+          :src="captcha.image"
+          :title="$t('page.login.pwdLogin.captchaRefresh')"
+          class="h-40px w-120px shrink-0 cursor-pointer rounded"
+          @click="refreshCaptcha"
+        />
+      </div>
     </NFormItem>
     <NSpace vertical :size="24">
       <NButton type="primary" size="large" round block :loading="authStore.loginLoading" @click="handleSubmit">

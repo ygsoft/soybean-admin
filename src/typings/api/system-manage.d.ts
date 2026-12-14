@@ -22,6 +22,8 @@ declare namespace Api {
       deptId: number | null;
       deptName: string | null;
       postIds: number[];
+      /** locked by too many wrong passwords */
+      locked: boolean;
     }>;
 
     type UserSearchParams = CommonSearchParams & {

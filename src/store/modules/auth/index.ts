@@ -28,7 +28,8 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     nickName: null,
     avatar: null,
     roles: [],
-    buttons: []
+    buttons: [],
+    pwdReset: false
   });
 
   /** is super role in static route */
@@ -99,15 +100,18 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
    * @param password Password
    * @param [redirect=true] Whether to redirect after login. Default is `true`
    */
-  async function login(userName: string, password: string, redirect = true) {
+  /** 返回是否登录成功（失败时登录页刷新验证码） */
+  async function login(userName: string, password: string, redirect = true, captcha?: Api.Auth.CaptchaInput) {
     startLoading();
 
-    const { data: loginToken, error } = await fetchLogin(userName, password);
+    const { data: loginToken, error } = await fetchLogin(userName, password, captcha);
+    let success = false;
 
     if (!error) {
       const pass = await loginByToken(loginToken);
 
       if (pass) {
+        success = true;
         // Check if the tab needs to be cleared
         const isClear = checkTabClear();
         let needRedirect = redirect;
@@ -117,6 +121,17 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
           needRedirect = false;
         }
         await redirectFromLogin(needRedirect);
+
+        // 需要先改密码：路由守卫会跳到个人中心，这里只给提示
+        if (userInfo.pwdReset) {
+          window.$notification?.warning({
+            title: $t('page.userCenter.pwdResetTitle'),
+            content: $t('page.userCenter.pwdResetTip'),
+            duration: 6000
+          });
+          endLoading();
+          return true;
+        }
 
         // 有登录弹窗要显示时，不再弹右上角的欢迎提示，避免两者同时出现
         const pending = await loadPendingPopups(userInfo.userId);
@@ -134,6 +149,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     }
 
     endLoading();
+    return success;
   }
 
   /** Logout: notify backend to invalidate token, then reset store */

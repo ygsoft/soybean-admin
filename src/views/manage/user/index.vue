@@ -11,6 +11,7 @@ import {
   fetchGetDeptOptions,
   fetchGetUserPage,
   fetchResetUserPassword,
+  fetchUnlockUser,
   fetchUpdateUser
 } from '@/service/api';
 import { $t } from '@/locales';
@@ -234,6 +235,14 @@ function openResetPwd(row: User) {
   pwdVisible.value = true;
 }
 
+async function handleUnlock(row: User) {
+  const { error } = await fetchUnlockUser(row.id);
+  if (!error) {
+    window.$message?.success($t('page.manageUser.unlockSuccess'));
+    getData();
+  }
+}
+
 async function handleResetPwd() {
   if (!pwdUser.value) return;
   if (newPassword.value && newPassword.value.length < 6) {
@@ -271,11 +280,14 @@ const columns = computed<DataTableColumns<User>>(() => [
   {
     key: 'status',
     title: $t('page.manage.status'),
-    width: 80,
+    width: 130,
     render: row =>
-      h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
-        row.status === '1' ? $t('page.manage.enabled') : $t('page.manage.disabled')
-      )
+      h(NSpace, { size: 4 }, () => [
+        h(NTag, { size: 'small', type: row.status === '1' ? 'success' : 'warning' }, () =>
+          row.status === '1' ? $t('page.manage.enabled') : $t('page.manage.disabled')
+        ),
+        row.locked ? h(NTag, { size: 'small', type: 'error' }, () => $t('page.manageUser.locked')) : null
+      ])
   },
   { key: 'createTime', title: $t('page.manage.createTime'), width: 170 },
   {
@@ -289,6 +301,13 @@ const columns = computed<DataTableColumns<User>>(() => [
         btns.push(
           h(NButton, { size: 'small', type: 'primary', ghost: true, onClick: () => openEdit(row) }, () =>
             $t('common.edit')
+          )
+        );
+      }
+      if (hasAuth('sys:user:unlock') && row.locked) {
+        btns.push(
+          h(NButton, { size: 'small', type: 'warning', ghost: true, onClick: () => handleUnlock(row) }, () =>
+            $t('page.manageUser.unlock')
           )
         );
       }

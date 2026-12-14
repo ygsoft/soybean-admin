@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { FormInst, FormItemRule, FormRules } from 'naive-ui';
 import { fetchChangePassword, fetchGetProfile, fetchUpdateAvatar, fetchUpdateProfile } from '@/service/api';
 import { $t } from '@/locales';
@@ -9,9 +9,12 @@ import { useAuthStore } from '@/store/modules/auth';
 defineOptions({ name: 'UserCenter' });
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
-const tab = ref<'profile' | 'password'>('profile');
+const tab = ref<'profile' | 'password'>(
+  route.query.tab === 'password' || authStore.userInfo.pwdReset ? 'password' : 'profile'
+);
 const profile = ref<Api.Profile.Profile | null>(null);
 
 // ---------------- 基本资料 ----------------
@@ -166,6 +169,11 @@ async function changePassword() {
     Object.assign(pwdModel, { oldPassword: '', newPassword: '', confirmPassword: '' });
     pwdForm.value?.restoreValidation();
     window.$message?.success($t('page.userCenter.passwordChanged'));
+    // 强制改密码的情况：改完刷新用户信息，回到首页
+    if (authStore.userInfo.pwdReset) {
+      await authStore.reloadUserInfo();
+      router.push('/');
+    }
   }
 }
 
@@ -213,6 +221,14 @@ onMounted(load);
     </NCard>
 
     <NCard :bordered="false" size="small" class="card-wrapper min-w-0 flex-1">
+      <NAlert
+        v-if="authStore.userInfo.pwdReset"
+        type="warning"
+        :title="$t('page.userCenter.pwdResetTitle')"
+        class="mb-12px"
+      >
+        {{ $t('page.userCenter.pwdResetTip') }}
+      </NAlert>
       <NTabs v-model:value="tab" type="line" animated>
         <NTabPane name="profile" :tab="$t('page.userCenter.tabProfile')">
           <NForm

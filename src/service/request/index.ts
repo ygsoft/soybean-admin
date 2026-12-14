@@ -80,6 +80,14 @@ export const request = createFlatRequest(
         return null;
       }
 
+      // 需要先修改密码：刷新用户信息并跳到个人中心（路由守卫会拦住其他页面）
+      if (responseCode === 'A0414') {
+        authStore.userInfo.pwdReset = true;
+        const { router } = await import('@/router');
+        router.push({ path: '/user-center', query: { tab: 'password' } });
+        return null;
+      }
+
       // when the backend response code is in `expiredTokenCodes`, it means the token is expired, and refresh token
       // the api `refreshToken` can not return error code in `expiredTokenCodes`, otherwise it will be a dead loop, should return `logoutCodes` or `modalLogoutCodes`
       const expiredTokenCodes = import.meta.env.VITE_SERVICE_EXPIRED_TOKEN_CODES?.split(',') || [];

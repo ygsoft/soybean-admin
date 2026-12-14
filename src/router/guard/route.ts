@@ -51,6 +51,12 @@ export function createRouteGuard(router: Router) {
       return { name: noAuthorizationRoute };
     }
 
+    // 需要先修改密码：除了个人中心，其他页面都跳到个人中心的修改密码（后端也会拦截接口）
+    const userCenterRoute = 'user-center';
+    if (authStore.userInfo.pwdReset && to.name !== userCenterRoute) {
+      return { name: userCenterRoute as RouteKey, query: { tab: 'password' } };
+    }
+
     // switch route normally
     return handleRouteSwitch(to, from);
   });

@@ -6,15 +6,22 @@ import { request } from '../request';
  * @param userName User name
  * @param password Password
  */
-export function fetchLogin(userName: string, password: string) {
+export function fetchLogin(userName: string, password: string, captcha?: Api.Auth.CaptchaInput) {
   return request<Api.Auth.LoginToken>({
     url: '/auth/login',
     method: 'post',
     data: {
       userName,
-      password
+      password,
+      captchaId: captcha?.captchaId ?? null,
+      captchaCode: captcha?.captchaCode ?? null
     }
   });
+}
+
+/** Get captcha; enabled=false when captcha is turned off */
+export function fetchGetCaptcha() {
+  return request<Api.Auth.Captcha>({ url: '/auth/captcha' });
 }
 
 /** Get user info */

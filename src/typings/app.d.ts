@@ -497,6 +497,8 @@ declare namespace App {
             welcomeBack: string;
           };
           pwdLogin: {
+            captchaPlaceholder: string;
+            captchaRefresh: string;
             title: string;
             rememberMe: string;
             forgetPassword: string;
@@ -565,6 +567,9 @@ declare namespace App {
           saveSuccess: string;
         };
         manageUser: {
+          locked: string;
+          unlock: string;
+          unlockSuccess: string;
           dept: string;
           posts: string;
           selectDept: string;
@@ -749,6 +754,8 @@ declare namespace App {
           batchDeleteConfirm: string;
         };
         userCenter: {
+          pwdResetTitle: string;
+          pwdResetTip: string;
           dept: string;
           posts: string;
           title: string;

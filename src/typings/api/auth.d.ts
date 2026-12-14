@@ -18,6 +18,21 @@ declare namespace Api {
       avatar: string | null;
       roles: string[];
       buttons: string[];
+      /** must change password before using other pages */
+      pwdReset: boolean;
+    }
+
+    interface Captcha {
+      /** false: captcha is disabled, do not show it */
+      enabled: boolean;
+      captchaId: string | null;
+      /** base64 data URL */
+      image: string | null;
+    }
+
+    interface CaptchaInput {
+      captchaId: string | null;
+      captchaCode: string;
     }
   }
 }

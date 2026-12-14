@@ -268,7 +268,9 @@
         "otherLoginMode": "其他登录方式",
         "superAdmin": "超级管理员",
         "admin": "管理员",
-        "user": "普通用户"
+        "user": "普通用户",
+        "captchaPlaceholder": "请输入验证码",
+        "captchaRefresh": "看不清？点击换一张"
       },
       "codeLogin": {
         "title": "验证码登录",
@@ -578,7 +580,9 @@
       "passwordTip": "修改后，其他设备上的登录会被强制退出，当前设备保持登录",
       "passwordChanged": "密码已修改，其他设备已退出登录",
       "dept": "部门",
-      "posts": "岗位"
+      "posts": "岗位",
+      "pwdResetTitle": "请先修改密码",
+      "pwdResetTip": "你的密码是管理员设置的，修改后才能使用其他功能"
     },
     "welcome": {
       "morning": "早上好",
@@ -627,7 +631,10 @@
       "selectDept": "选择部门",
       "selectPosts": "选择岗位",
       "allDepts": "全部部门",
-      "deptSearch": "搜索部门"
+      "deptSearch": "搜索部门",
+      "locked": "已锁定",
+      "unlock": "解锁",
+      "unlockSuccess": "已解锁"
     },
     "manageRole": {
       "title": "角色列表",

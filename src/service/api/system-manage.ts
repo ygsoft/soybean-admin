@@ -25,6 +25,11 @@ export function fetchResetUserPassword(id: number, password: string) {
   return request({ url: `${PREFIX}/users/${id}/password`, method: 'put', data: { password } });
 }
 
+/** unlock a user locked by too many wrong passwords */
+export function fetchUnlockUser(id: number) {
+  return request({ url: `${PREFIX}/users/${id}/unlock`, method: 'put' });
+}
+
 // ---------------- role ----------------
 
 export function fetchGetRolePage(params: Api.SystemManage.RoleSearchParams) {

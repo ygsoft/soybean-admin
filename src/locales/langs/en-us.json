@@ -268,7 +268,9 @@
         "otherLoginMode": "Other Login Mode",
         "superAdmin": "Super Admin",
         "admin": "Admin",
-        "user": "User"
+        "user": "User",
+        "captchaPlaceholder": "Please enter the captcha",
+        "captchaRefresh": "Click to refresh"
       },
       "codeLogin": {
         "title": "Verification Code Login",
@@ -578,7 +580,9 @@
       "passwordTip": "Other devices will be logged out; this device stays logged in",
       "passwordChanged": "Password changed, other devices logged out",
       "dept": "Department",
-      "posts": "Posts"
+      "posts": "Posts",
+      "pwdResetTitle": "Please change your password",
+      "pwdResetTip": "Your password was set by an administrator. Change it before using other features"
     },
     "welcome": {
       "morning": "Good morning",
@@ -627,7 +631,10 @@
       "selectDept": "Select department",
       "selectPosts": "Select posts",
       "allDepts": "All departments",
-      "deptSearch": "Search departments"
+      "deptSearch": "Search departments",
+      "locked": "Locked",
+      "unlock": "Unlock",
+      "unlockSuccess": "Unlocked"
     },
     "manageRole": {
       "title": "Roles",

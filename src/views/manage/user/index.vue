@@ -2,7 +2,7 @@
 import { computed, h, onMounted, reactive, ref } from 'vue';
 import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
-import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps } from 'naive-ui';
+import type { DataTableColumns, DataTableRowKey, FormInst, FormRules, PaginationProps, TreeOption } from 'naive-ui';
 import {
   fetchCreateUser,
   fetchDeleteUsers,
@@ -18,6 +18,7 @@ import { useAppStore } from '@/store/modules/app';
 import { useAuthStore } from '@/store/modules/auth';
 import { useAuth } from '@/hooks/business/auth';
 import DictTag from '@/components/custom/dict-tag.vue';
+import SvgIcon from '@/components/custom/svg-icon.vue';
 
 defineOptions({ name: 'ManageUser' });
 
@@ -130,6 +131,15 @@ function onSelectDept(keys: Array<string | number>) {
   selectedDeptKeys.value = keys as number[];
   search.deptId = (keys[0] as number | undefined) ?? null;
   handleSearch();
+}
+
+/** 和部门管理页一致：顶级用大楼，有下级用文件夹，最底层用人员 */
+function renderDeptPrefix({ option }: { option: TreeOption }) {
+  const d = option as unknown as Api.SystemManage.Dept;
+  let icon = 'mdi:account-group-outline';
+  if (d.parentId === 0) icon = 'mdi:office-building-outline';
+  else if (d.children?.length) icon = 'mdi:folder-account-outline';
+  return h(SvgIcon, { icon, class: 'text-16px text-primary' });
 }
 
 const postOptions = ref<{ label: string; value: number }[]>([]);
@@ -340,6 +350,7 @@ onMounted(() => {
           :pattern="deptPattern"
           :show-irrelevant-nodes="false"
           :selected-keys="selectedDeptKeys"
+          :render-prefix="renderDeptPrefix"
           class="flex-1-hidden overflow-auto"
           @update:selected-keys="onSelectDept"
         />

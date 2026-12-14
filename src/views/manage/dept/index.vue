@@ -7,6 +7,7 @@ import { fetchCreateDept, fetchDeleteDept, fetchGetDeptTree, fetchUpdateDept } f
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
+import SvgIcon from '@/components/custom/svg-icon.vue';
 
 defineOptions({ name: 'ManageDept' });
 
@@ -140,8 +141,24 @@ async function handleSubmit() {
 }
 
 // ---------------- columns ----------------
+/** 顶级部门用大楼图标，有下级的用文件夹图标，最底层用人员图标 */
+function deptIcon(row: Dept) {
+  if (row.parentId === 0) return 'mdi:office-building-outline';
+  if (row.children?.length) return 'mdi:folder-account-outline';
+  return 'mdi:account-group-outline';
+}
+
 const columns = computed<DataTableColumns<Dept>>(() => [
-  { key: 'deptName', title: $t('page.manageDept.deptName'), minWidth: 200 },
+  {
+    key: 'deptName',
+    title: $t('page.manageDept.deptName'),
+    minWidth: 220,
+    render: row =>
+      h('span', { class: 'inline-flex items-center gap-6px align-middle' }, [
+        h(SvgIcon, { icon: deptIcon(row), class: 'text-16px text-primary shrink-0' }),
+        h('span', {}, row.deptName)
+      ])
+  },
   { key: 'orderNum', title: $t('page.manageDept.orderNum'), width: 70 },
   { key: 'leader', title: $t('page.manageDept.leader'), width: 110, render: row => row.leader ?? '-' },
   { key: 'phone', title: $t('page.manageDept.phone'), width: 130, render: row => row.phone ?? '-' },

@@ -2,7 +2,7 @@
 import { computed, h, onMounted, reactive, ref } from 'vue';
 import type { VNode } from 'vue';
 import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
-import type { DataTableColumns, FormInst, FormRules } from 'naive-ui';
+import type { DataTableColumns, FormInst, FormRules, TreeSelectOption } from 'naive-ui';
 import { fetchCreateDept, fetchDeleteDept, fetchGetDeptTree, fetchUpdateDept } from '@/service/api';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
@@ -78,7 +78,8 @@ const rules = computed<FormRules>(() => ({
   email: [{ type: 'email', message: $t('page.manageDept.ruleEmail'), trigger: 'blur' }]
 }));
 
-interface DeptOption {
+/** 继承 TreeSelectOption：NTreeSelect 的 options 要求带索引签名 */
+interface DeptOption extends TreeSelectOption {
   id: number;
   deptName: string;
   disabled?: boolean;

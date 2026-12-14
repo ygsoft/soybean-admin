@@ -5,6 +5,7 @@ import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import { fetchGetOnlinePage, fetchKickoutSession, fetchKickoutUser } from '@/service/api';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
+import { useAuthStore } from '@/store/modules/auth';
 import { useAuth } from '@/hooks/business/auth';
 import { defaultTransform, useNaivePaginatedTable } from '@/hooks/common/table';
 
@@ -12,6 +13,7 @@ defineOptions({ name: 'ManageOnline' });
 
 const appStore = useAppStore();
 const { hasAuth } = useAuth();
+const authStore = useAuthStore();
 
 function getInitSearchParams(): Api.Online.OnlineSearchParams {
   return { current: 1, size: 10, keyword: null };
@@ -100,7 +102,7 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         fixed: 'right',
         render: row => {
           if (row.current || !hasAuth('sys:online:kickout')) return '-';
-          const btns: VNode[] = [
+          const btns: (VNode | null)[] = [
             h(
               NPopconfirm,
               { onPositiveClick: () => kickoutSession(row) },
@@ -110,15 +112,18 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
                   h(NButton, { size: 'small', type: 'warning', ghost: true }, () => $t('page.online.kickoutSession'))
               }
             ),
-            h(
-              NPopconfirm,
-              { onPositiveClick: () => kickoutUser(row) },
-              {
-                default: () => $t('page.online.kickoutUserConfirm', { name: row.userName }),
-                trigger: () =>
-                  h(NButton, { size: 'small', type: 'error', ghost: true }, () => $t('page.online.kickoutUser'))
-              }
-            )
+            // 自己的其他设备只能逐个下线（后端也不允许"下线自己的全部设备"）
+            String(row.userId) === authStore.userInfo.userId
+              ? null
+              : h(
+                  NPopconfirm,
+                  { onPositiveClick: () => kickoutUser(row) },
+                  {
+                    default: () => $t('page.online.kickoutUserConfirm', { name: row.userName }),
+                    trigger: () =>
+                      h(NButton, { size: 'small', type: 'error', ghost: true }, () => $t('page.online.kickoutUser'))
+                  }
+                )
           ];
           return h(NSpace, { size: 6, justify: 'center' }, () => btns);
         }

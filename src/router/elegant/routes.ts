@@ -132,6 +132,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         }
       },
       {
+        name: 'manage_gen',
+        path: '/manage/gen',
+        component: 'view.manage_gen',
+        meta: {
+          title: 'manage_gen',
+          i18nKey: 'route.manage_gen'
+        }
+      },
+      {
         name: 'manage_job',
         path: '/manage/job',
         component: 'view.manage_job',
@@ -156,6 +165,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'manage_menu',
           i18nKey: 'route.manage_menu'
+        }
+      },
+      {
+        name: 'manage_monitor',
+        path: '/manage/monitor',
+        component: 'view.manage_monitor',
+        meta: {
+          title: 'manage_monitor',
+          i18nKey: 'route.manage_monitor'
         }
       },
       {

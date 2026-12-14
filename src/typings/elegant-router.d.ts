@@ -29,9 +29,11 @@ declare module "@elegant-router/types" {
     "manage_config": "/manage/config";
     "manage_dept": "/manage/dept";
     "manage_dict": "/manage/dict";
+    "manage_gen": "/manage/gen";
     "manage_job": "/manage/job";
     "manage_log": "/manage/log";
     "manage_menu": "/manage/menu";
+    "manage_monitor": "/manage/monitor";
     "manage_notice": "/manage/notice";
     "manage_online": "/manage/online";
     "manage_post": "/manage/post";
@@ -106,9 +108,11 @@ declare module "@elegant-router/types" {
     | "manage_config"
     | "manage_dept"
     | "manage_dict"
+    | "manage_gen"
     | "manage_job"
     | "manage_log"
     | "manage_menu"
+    | "manage_monitor"
     | "manage_notice"
     | "manage_online"
     | "manage_post"

@@ -898,6 +898,16 @@
         "LIKE": "模糊",
         "BETWEEN": "范围"
       }
+    },
+    "impersonate": {
+      "action": "模拟登录",
+      "confirm": "以「{name}」的身份登录？菜单、按钮和数据范围都会和他一样，操作会记录在日志里",
+      "bar": "你正在以 {target} 的身份操作（模拟人 {by}）",
+      "remaining": "剩余 {minutes} 分钟",
+      "exit": "退出模拟",
+      "expired": "模拟登录已结束，已回到你自己的身份",
+      "onlineTag": "{by} 模拟中",
+      "byShort": "{by} 模拟"
     }
   },
   "form": {

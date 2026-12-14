@@ -859,6 +859,16 @@ declare namespace App {
             BETWEEN: string;
           };
         };
+        impersonate: {
+          action: string;
+          confirm: string;
+          bar: string;
+          remaining: string;
+          exit: string;
+          expired: string;
+          onlineTag: string;
+          byShort: string;
+        };
         userCenter: {
           pwdResetTitle: string;
           pwdResetTip: string;

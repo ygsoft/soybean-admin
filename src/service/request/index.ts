@@ -48,6 +48,14 @@ export const request = createFlatRequest(
         request.state.errMsgStack = request.state.errMsgStack.filter(msg => msg !== response.data.message);
       }
 
+      // 模拟令牌到期 / 被下线：直接回到自己的身份（模拟令牌没有 refreshToken，不能续期）
+      if (localStg.get('impersonateOrigin') && ['A0401', 'A0402', 'A0403'].includes(responseCode)) {
+        window.$message?.warning($t('page.impersonate.expired'));
+        // A0403 = 被强制下线（后端已记日志）；A0401 / A0402 = 到期，补记一条
+        await authStore.exitImpersonate(false, responseCode !== 'A0403');
+        return null;
+      }
+
       // when the backend response code is in `logoutCodes`, it means the user will be logged out and redirected to login page
       const logoutCodes = import.meta.env.VITE_SERVICE_LOGOUT_CODES?.split(',') || [];
       if (logoutCodes.includes(responseCode)) {

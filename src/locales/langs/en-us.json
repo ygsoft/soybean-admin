@@ -898,6 +898,16 @@
         "LIKE": "Like",
         "BETWEEN": "Range"
       }
+    },
+    "impersonate": {
+      "action": "Impersonate",
+      "confirm": "Log in as \"{name}\"? Menus, buttons and data scope will be the same as theirs; operations are logged",
+      "bar": "You are acting as {target} (by {by})",
+      "remaining": "{minutes} min left",
+      "exit": "Exit",
+      "expired": "Impersonation ended, back to your own account",
+      "onlineTag": "Impersonated by {by}",
+      "byShort": "by {by}"
     }
   },
   "form": {

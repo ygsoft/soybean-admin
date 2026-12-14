@@ -44,6 +44,21 @@ export function fetchRefreshToken(refreshToken: string) {
   });
 }
 
+/** start impersonating a user, returns a short-lived token (no refreshToken) */
+export function fetchImpersonate(userId: number) {
+  return request<Api.Auth.LoginToken>({ url: `/auth/impersonate/${userId}`, method: 'post' });
+}
+
+/** record that the impersonation token expired (called with the impersonator's own token) */
+export function fetchImpersonateEnded(target: string) {
+  return request({ url: '/auth/impersonate/ended', method: 'post', params: { target } });
+}
+
+/** exit impersonating */
+export function fetchExitImpersonate() {
+  return request({ url: '/auth/impersonate/exit', method: 'post' });
+}
+
 /** Logout */
 export function fetchLogout() {
   return request({ url: '/auth/logout', method: 'post' });

@@ -8,6 +8,8 @@ declare namespace Api {
       id: number;
       userId: number | null;
       userName: string | null;
+      /** impersonator when the operation was done while impersonating */
+      impersonator: string | null;
       module: string;
       /** dict oper_type */
       operType: string;

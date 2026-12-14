@@ -20,6 +20,10 @@ declare namespace Api {
       buttons: string[];
       /** must change password before using other pages */
       pwdReset: boolean;
+      /** impersonating: the impersonator's user name */
+      impersonatorName: string | null;
+      /** impersonating: token expire time (ms) */
+      impersonateExpireAt: number | null;
     }
 
     interface Captcha {

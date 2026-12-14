@@ -39,5 +39,7 @@ declare namespace StorageType {
     };
     /** The last login user id */
     lastLoginUserId: string;
+    /** 模拟登录前自己的令牌，退出模拟时恢复 */
+    impersonateOrigin: { token: string; refreshToken: string };
   }
 }

@@ -60,7 +60,12 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         render: row =>
           h(NSpace, { size: 4, justify: 'center', align: 'center' }, () => [
             row.userName,
-            row.current ? h(NTag, { size: 'tiny', type: 'success' }, () => $t('page.online.currentDevice')) : null
+            row.current ? h(NTag, { size: 'tiny', type: 'success' }, () => $t('page.online.currentDevice')) : null,
+            row.impersonator
+              ? h(NTag, { size: 'tiny', type: 'error' }, () =>
+                  $t('page.impersonate.onlineTag', { by: row.impersonator })
+                )
+              : null
           ])
       },
       {

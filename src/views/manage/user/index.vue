@@ -28,6 +28,16 @@ type User = Api.SystemManage.User;
 const { hasAuth } = useAuth();
 const authStore = useAuthStore();
 
+/** 自己、超级管理员、禁用的账号不显示"模拟登录"；模拟期间也不显示（后端也会拦截） */
+function canImpersonate(row: User) {
+  return (
+    String(row.id) !== authStore.userInfo.userId &&
+    row.status === '1' &&
+    !row.roleCodes.includes(import.meta.env.VITE_STATIC_SUPER_ROLE || 'R_SUPER') &&
+    !authStore.userInfo.impersonatorName
+  );
+}
+
 /** 内置超级管理员（ID 1）和当前登录的账号不能删除（后端也会拦截） */
 const BUILTIN_SUPER_USER_ID = 1;
 function canDelete(row: { id: number }) {
@@ -293,7 +303,7 @@ const columns = computed<DataTableColumns<User>>(() => [
   {
     key: 'operate',
     title: $t('common.operate'),
-    width: 230,
+    width: 320,
     fixed: 'right',
     render: row => {
       const btns: VNode[] = [];
@@ -308,6 +318,19 @@ const columns = computed<DataTableColumns<User>>(() => [
         btns.push(
           h(NButton, { size: 'small', type: 'warning', ghost: true, onClick: () => handleUnlock(row) }, () =>
             $t('page.manageUser.unlock')
+          )
+        );
+      }
+      if (hasAuth('sys:user:impersonate') && canImpersonate(row)) {
+        btns.push(
+          h(
+            NPopconfirm,
+            { onPositiveClick: () => authStore.startImpersonate(row.id) },
+            {
+              default: () => $t('page.impersonate.confirm', { name: row.userName }),
+              trigger: () =>
+                h(NButton, { size: 'small', type: 'warning', ghost: true }, () => $t('page.impersonate.action'))
+            }
           )
         );
       }

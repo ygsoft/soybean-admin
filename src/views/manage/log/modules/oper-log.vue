@@ -72,8 +72,11 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         key: 'userName',
         title: $t('page.log.userName'),
         align: 'center',
-        width: 110,
-        render: row => row.userName ?? '-'
+        width: 130,
+        render: row =>
+          row.impersonator
+            ? `${row.userName ?? '-'}（${$t('page.impersonate.byShort', { by: row.impersonator })}）`
+            : (row.userName ?? '-')
       },
       {
         key: 'requestUrl',
@@ -193,7 +196,12 @@ const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagi
         <NDescriptionsItem :label="$t('page.log.operType')">
           <DictTag dict="oper_type" :value="detail.operType" />
         </NDescriptionsItem>
-        <NDescriptionsItem :label="$t('page.log.userName')">{{ detail.userName ?? '-' }}</NDescriptionsItem>
+        <NDescriptionsItem :label="$t('page.log.userName')">
+          {{ detail.userName ?? '-' }}
+          <NTag v-if="detail.impersonator" size="tiny" type="error" class="ml-4px">
+            {{ $t('page.impersonate.byShort', { by: detail.impersonator }) }}
+          </NTag>
+        </NDescriptionsItem>
         <NDescriptionsItem :label="$t('page.log.ip')">{{ detail.ip ?? '-' }}</NDescriptionsItem>
         <NDescriptionsItem :label="$t('page.log.request')" :span="2">
           {{ detail.requestMethod }} {{ detail.requestUrl }}

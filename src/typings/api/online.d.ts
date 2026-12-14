@@ -14,6 +14,8 @@ declare namespace Api {
       expireTime: string | null;
       /** is this the current device */
       current: boolean;
+      /** impersonation token: the impersonator's user name */
+      impersonator: string | null;
     };
 
     type OnlineSearchParams = Common.CommonSearchParams & {

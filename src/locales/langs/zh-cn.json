@@ -240,7 +240,8 @@
     "manage_online": "在线用户",
     "manage_log": "日志管理",
     "manage_dept": "部门管理",
-    "manage_post": "岗位管理"
+    "manage_post": "岗位管理",
+    "website": "网站首页"
   },
   "page": {
     "login": {

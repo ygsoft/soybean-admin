@@ -240,7 +240,8 @@
     "manage_online": "Online Users",
     "manage_log": "Logs",
     "manage_dept": "Departments",
-    "manage_post": "Posts"
+    "manage_post": "Posts",
+    "website": "Website"
   },
   "page": {
     "login": {

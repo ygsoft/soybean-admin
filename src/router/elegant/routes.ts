@@ -105,6 +105,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'manage_cache',
+        path: '/manage/cache',
+        component: 'view.manage_cache',
+        meta: {
+          title: 'manage_cache',
+          i18nKey: 'route.manage_cache'
+        }
+      },
+      {
         name: 'manage_config',
         path: '/manage/config',
         component: 'view.manage_config',

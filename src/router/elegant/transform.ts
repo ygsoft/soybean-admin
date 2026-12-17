@@ -172,6 +172,7 @@ const routeMap: RouteMap = {
   "iframe-page": "/iframe-page/:url",
   "login": "/login/:module(pwd-login|code-login|register|reset-pwd|bind-wechat)?",
   "manage": "/manage",
+  "manage_cache": "/manage/cache",
   "manage_config": "/manage/config",
   "manage_dept": "/manage/dept",
   "manage_dict": "/manage/dict",
